@@ -2,7 +2,8 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<style>[hidden]{display:none!important}</style>
+<style>[hidden]{display:none!important}#hot.talk [data-k=m1] svg{display:none!important}#hot.talk [data-k=m1]{border-color:#ffd35a!important}#hot.talk [data-k=m1]::after{content:'';width:46px;height:46px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16v12H11l-5 4v-4H4zM8 10h.1M12 10h.1M16 10h.1'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16v12H11l-5 4v-4H4zM8 10h.1M12 10h.1M16 10h.1'/%3E%3C/svg%3E") center/contain no-repeat}
+</style>
 <title>매트릭스 학자전</title>
 <meta name="claude:search" content="탑다운 2D 픽셀 RPG와 타워 디펜스 프로토타입. NPC 퀘스트를 받고 몬스터를 사냥하며 무기와 학문 능력을 번갈아 쓰고, 능력과 학자를 뽑는다. 초록색 매트릭스풍 UI.">
 <style>
@@ -408,6 +409,7 @@ const ISLE={plain:{g:['#3f8f4a','#489a52'],deco:'T',dn:'평원 조교',areas:[['
  verse:{g:['#5a3a52','#66445e'],deco:'N',dn:'운율 조교',areas:[['metaphor',7,22,17,12,8],['dissonance',32,20,16,12,8]],arena:[['symphony',28,9]],ban:[[7,22,17,12]]}};
 function seeded(s){return()=>(s=(s*16807)%2147483647)/2147483647}
 for(const k of ['desert','verse']){const I=ISLE[k];for(const a of I.areas)a[1]=56-a[1]-a[3];for(const a of I.arena)a[1]=56-a[1];for(const b of I.ban)b[0]=56-b[0]-b[2]}
+const STONE={wave:'st_sword',inertia:'st_bow',konig:'st_sword',friction:'st_gun',series:'st_sword',threebody:'st_gun',chance:'st_bow',color4:'st_gun',fermat:'st_bow',riemann:'st_sword',metaphor:'st_bow',dissonance:'st_gun',symphony:'st_sword'};
 const AI={};
 [['snow','절대영도 빙원',66,3,['#b8d0dc','#c6dce6'],'R',[['zero','영점 슬라임','wave','#dff6ff','wave'],['frost','빙결 골렘','roller','#8fd0ff','inertia']],['demon','맥스웰의 악마','gear','#7ab8ff','threebody']],
  ['lava','엔트로피 화산',70,3,['#5a2c24','#66342a'],'P',[['ember','열폭주 톱니','gear','#ff6a2a','friction'],['ash','발산 급수','stack','#ff9a3a','series']],['heatdeath','열죽음','spiral','#ff4a2a','riemann']],
@@ -607,7 +609,6 @@ function kill(e,src){if(NET.host)NET.send({t:'kill',u:e.uid});const m=MOB[e.id];
   else if(e.boss)arenaClear()}
  ui()}
 /* 재료 드랍: 몬스터별 재료 + 무기군 전용 강화 아이템 */
-const STONE={wave:'st_sword',inertia:'st_bow',konig:'st_sword',friction:'st_gun',series:'st_sword',threebody:'st_gun',chance:'st_bow',color4:'st_gun',fermat:'st_bow',riemann:'st_sword',metaphor:'st_bow',dissonance:'st_gun',symphony:'st_sword'};
 function drops(mob){const boss=isBoss(mob);if(boss||Math.random()<.45){addIt(mob,1);fl('+'+ITEM[mob][0],P.x,P.y-30,'#9fe8ff')}
  if(boss||Math.random()<.12){const k=boss?pick(['st_sword','st_gun','st_bow']):STONE[mob],n=boss?3:1;addIt(k,n);fl('+'+ITEM[k][0],P.x,P.y-40,ITEM[k][2])}}
 function prog(k,n,label){const q=S.q[k],def=(k=='r'?RQ:EQ)[q.id];if(q.p>=def.goal)return;q.p=Math.min(def.goal,q.p+n);if(label)fl(label+' +1',P.x,P.y-26,'#fff');if(q.p>=def.goal){toast('퀘스트 목표 달성! NPC에게 보고하세요');jingle()}ui()}
@@ -927,7 +928,7 @@ function update(dt){
   else{if(Math.random()<dt*.5){e.wx=e.hx+rnd(-30,30);e.wy=e.hy+rnd(-30,30)}const w=Math.hypot(e.wx-e.x,e.wy-e.y);if(w>3)move(e,(e.wx-e.x)/w*14*dt,(e.wy-e.y)/w*14*dt)}}
  if(NET.manual&&NET.host&&AR&&!AR.done&&!players().length)return arenaFail();
  if(AR&&AR.left&&!AR.done&&(AR.left-=dt)<=0)return arenaFail();
- near=Z.npcs.find(n=>dist(n,P)<26)||null;const pr=$('prompt');pr.hidden=!near||paused()||!!holding;if(near)pr.textContent=`[E] ${near.n} · ${near.role}`;
+ near=Z.npcs.find(n=>dist(n,P)<26)||null;$('hot').classList.toggle('talk',!!near);const pr=$('prompt');pr.hidden=!near||paused()||!!holding;if(near)pr.textContent=`[E] ${near.n} · ${near.role}`;
  hud()}
 /* ===== 그리기 ===== */
 function resize(){const w=app.clientWidth,h=app.clientHeight;if(mode=='td'){const low=Math.max(90,$('tdui').offsetHeight+12),s=Math.max(.5,Math.min(w/400,(h-low-40)/240));cv.width=400;cv.height=240;cv.style.width=400*s+'px';cv.style.height=240*s+'px';cv.style.left=(w-400*s)/2+'px';cv.style.top=Math.max(34,(h-low+34-240*s)/2)+'px'}else{const s=Math.max(2,Math.floor(Math.min(w/360,h/230)));cv.width=Math.ceil(w/s);cv.height=Math.ceil(h/s);cv.style.width=cv.width*s+'px';cv.style.height=cv.height*s+'px';cv.style.left=cv.style.top='0px';cv._s=s}C.imageSmoothingEnabled=false}
@@ -1342,7 +1343,7 @@ function tdRender(){C.save();if(shake>0){shake-=1/60;C.translate(rnd(-2,2),rnd(-
 /* ===== 입력 ===== */
 const K={};let stick={x:0,y:0},padDown=false;const SK={KeyZ:'z',KeyX:'x',KeyC:'c',KeyV:'v',KeyF:'f'};
 function setSlot(s){if(s=='a'&&!S.ability)return toast('아직 능력이 없습니다. 뽑기상 루루에게서 뽑으세요');stopHold();S.slot=s;beep(s=='a'?700:450,.06);ui()}
-addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'){if(e.code=='Enter'&&e.target.id=='nick')$('bNew').click();return}if(e.code=='Space'||e.code.startsWith('Arrow')||e.code=='Tab')e.preventDefault();if(mode=='title'||e.ctrlKey||e.metaKey)return;K[e.code]=1;touch=false;if(e.repeat)return;
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'){if(e.code=='Enter'&&e.target.id=='nick')$('bNew').click();return}if(e.code=='Space'||e.code.startsWith('Arrow')||e.code=='Tab')e.preventDefault();if(mode=='title'||e.ctrlKey||e.metaKey)return;K[e.code]=1;touch=false;if(e.repeat)return;if(e.code=='KeyJ'&&near&&mode=='play'&&!paused()){K.KeyJ=0;return interact()}
  if(e.code=='Escape'){if(!$('veil').hidden)return closeWin();if(!$('dlg').hidden){if(D&&D.over)return exitTD();$('dlg').hidden=true;return}return mode=='td'?undefined:openWin('stat')}
  if(mode=='td'){const n=+e.code.replace('Digit','')-1;if(D.squad[n]){D.sel=D.squad[n];D.pick=null;tdUI()}return}
  if(e.code=='KeyI'||e.code=='Tab')return $('veil').hidden?openWin('inv'):closeWin();
@@ -1352,10 +1353,10 @@ addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'){if(e.code=='Enter'&
 addEventListener('keyup',e=>{K[e.code]=0;if(SK[e.code])release(SK[e.code])});
 addEventListener('blur',()=>{for(const k in K)K[k]=0;mouse.down=false;padDown=false;stopHold()});
 const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}};
-cv.addEventListener('pointerdown',e=>{const p=pos(e);if(mode=='td')return tdClick(p.x,p.y);if(mode!='play'||paused())return;const n=Z.npcs.find(n=>Math.hypot(n.x-p.x-cam.x,n.y-8-p.y-cam.y)<14);if(n&&dist(n,P)<60){near=n;return interact()}touch=e.pointerType!='mouse';Object.assign(mouse,p,{on:true,down:true})});
+cv.addEventListener('pointerdown',e=>{const p=pos(e);if(mode=='td')return tdClick(p.x,p.y);if(mode!='play'||paused())return;const n=Z.npcs.find(n=>Math.hypot(n.x-p.x-cam.x,n.y-8-p.y-cam.y)<14);if(n&&dist(n,P)<60){near=n;return interact()}if(near)return interact();touch=e.pointerType!='mouse';Object.assign(mouse,p,{on:true,down:true})});
 cv.addEventListener('pointermove',e=>{if(e.pointerType=='mouse')Object.assign(mouse,pos(e),{on:true})});
 let touchKey=null,keyPtr=null,padPtr=null,cvPtr=null,stickPtr=null,base={x:0,y:0};
-$('hot').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(e.pointerType!='mouse')touch=true;mouse.on=false;const k=b.dataset.k;if(k=='m1'){padDown=true;padPtr=e.pointerId;return}if(k=='dash')return press(k);if(touchKey)release(touchKey);touchKey=k;keyPtr=e.pointerId;press(k)});
+$('hot').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(e.pointerType!='mouse')touch=true;mouse.on=false;const k=b.dataset.k;if(k=='m1'){if(near&&mode=='play'&&!paused())return interact();padDown=true;padPtr=e.pointerId;return}if(k=='dash')return press(k);if(touchKey)release(touchKey);touchKey=k;keyPtr=e.pointerId;press(k)});
 cv.addEventListener('pointerdown',e=>{cvPtr=e.pointerId});
 for(const v of ['pointerup','pointercancel'])addEventListener(v,e=>{const id=e.pointerId;if(id==cvPtr||e.pointerType=='mouse')mouse.down=false;if(id==padPtr)padDown=false;if(touchKey&&id==keyPtr){release(touchKey);touchKey=null}if(id==stickPtr)endS()});
 $('slots').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSlot(b.dataset.slot)});
