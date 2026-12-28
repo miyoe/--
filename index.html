@@ -304,7 +304,7 @@ function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return d&&d.pt
 const have=k=>S.it[k]||0,addIt=(k,n)=>{S.it[k]=have(k)+n};
 const jb=k=>S.job&&JOB[S.job][k]||0;
 const RB=[0,3,6,11,18],bonus=()=>RB[S.rank],STN={str:'근력',vit:'체력',int:'학문',agi:'민첩'},tot=k=>S.pts[k]+bonus();
-const maxHp=()=>100+tot('vit')*11+S.lv*5,need=()=>100+S.lv*80+S.lv*S.lv*6,freePt=()=>S.lv*3-Object.values(S.pts).reduce((a,b)=>a+b,0);
+const maxHp=()=>100+tot('vit')*11,need=()=>100+S.lv*80+S.lv*S.lv*6,freePt=()=>S.lv*3-Object.values(S.pts).reduce((a,b)=>a+b,0);
 const lvCap=()=>RANK[S.rank].cap,deployCap=()=>4+S.rank;
 const resLv=k=>S.res[k]||0;
 /* 태그 시너지: 장착 무기 + 장착 능력 + 전공 */
