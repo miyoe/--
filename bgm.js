@@ -11,7 +11,7 @@ function bgmPlay(name,step,t,dt){const i=step%8,c=SONG[name].ch[(step>>3)%4];
   else if(name=='tense'){note(c[0]-24+(i==6?1:0),t,dt*.7,'triangle',i%2?.025:.05);if([0,3,6].includes(i))note(c[(step>>1)%4]+12,t,dt*1.5,'square',.009);if(i%4==0)hit(t,.15,.07,180)}
   else{note(c[0]-24+(i%2?12:0),t,dt*.9,'sawtooth',.028);note(c[[0,2,3,2,1,2,3,1][i]]+12+((step>>5)%2&&i>3?12:0),t,dt*.9,'square',.016);if(i%2==0)hit(t,.14,.18,150);if(i==2||i==6)hit(t,.12,.07,1500);hit(t,.04,.025,6000);if(!i)for(const m of c.slice(0,3))note(m,t,dt*6,'sawtooth',.008)}
 }
-function which(){if(!$('title').hidden)return'calm';if(mode=='td')return D?.boss?'boss':'tense';if(Z?.id=='arena')return'boss';return ISLE[Z?.id]?'tense':'calm'}
+function which(){if(mode=='title')return'calm';if(mode=='td')return D?.boss?'boss':'tense';if(Z?.id=='arena')return'boss';return ISLE[Z?.id]?'tense':'calm'}
 function bgmTick(){if(!AC||AC.state!='running')return;const name=which();if(name!=bgmName){bgmName=name;bgmStep=0;bgmNext=AC.currentTime+.1;bgmG?.gain.setTargetAtTime(0,AC.currentTime,.15);bgmG=AC.createGain();bgmG.connect(AC.destination)}
  bgmG.gain.value=(typeof S!='undefined'&&S?.noBgm)||document.hidden?0:3;const so=SONG[name],dt=30/so.bpm;if(bgmNext<AC.currentTime)bgmNext=AC.currentTime+.05;
  while(bgmNext<AC.currentTime+.3){const t=bgmNext;
