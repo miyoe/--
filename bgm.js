@@ -13,7 +13,7 @@ function bgmPlay(name,step,t,dt){const i=step%8,c=SONG[name].ch[(step>>3)%4];
 }
 function which(){if(!$('title').hidden)return'calm';if(mode=='td')return D?.boss?'boss':'tense';if(Z?.id=='arena')return'boss';return ISLE[Z?.id]?'tense':'calm'}
 function bgmTick(){if(!AC||AC.state!='running')return;const name=which();if(name!=bgmName){bgmName=name;bgmStep=0;bgmNext=AC.currentTime+.1;bgmG?.gain.setTargetAtTime(0,AC.currentTime,.15);bgmG=AC.createGain();bgmG.connect(AC.destination)}
- bgmG.gain.value=(typeof S!='undefined'&&S?.mute)||document.hidden?0:3;const so=SONG[name],dt=30/so.bpm;if(bgmNext<AC.currentTime)bgmNext=AC.currentTime+.05;
+ bgmG.gain.value=(typeof S!='undefined'&&S?.noBgm)||document.hidden?0:3;const so=SONG[name],dt=30/so.bpm;if(bgmNext<AC.currentTime)bgmNext=AC.currentTime+.05;
  while(bgmNext<AC.currentTime+.3){const t=bgmNext;
   bgmPlay(name,bgmStep,t,dt);
   bgmStep++;bgmNext+=dt}}

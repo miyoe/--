@@ -2488,7 +2488,7 @@ function isleArt(kind){const c=canvas(32,20),g=c.getContext('2d');
   eye(25,7);L(28,13,30,12,'d0b0ff');for(const [x,y] of [[22,6],[9,9],[23,11]])D(x,y,'d0b0ff')}
  return c}
 for(const [n,w,lo,hi,t,z,p,kind] of ISLEFISH){FISH.push([n,'',w,lo,hi,t,z,p]);FART.push(isleArt(kind))}
-const special=()=>FISH.find(f=>f[6]&&f[6]==Z.id);
+const todayDish=()=>FISH.find(f=>f[6]&&f[6]==Z.id);
 const specialLine=()=>{const f=special();return f?`\n이 섬의 특별 물고기: ${(S.fish||{})[f[0]]?f[0]:'??? (아직 못 낚음)'}`:''};
 const fp0=fishPick;fishPick=(gold,mul)=>{const f=special();return f&&Math.random()<(gold?.18:.1)*(1+(mul-1)*.15)?f:fp0(gold,mul)};
 
@@ -2692,9 +2692,9 @@ const CP=CanvasRenderingContext2D.prototype;for(const fn of ['fillText','strokeT
 const DROPS=Array.from({length:140},()=>[Math.random(),Math.random(),.5+Math.random()]);
 function weather(){const id=Z?.id;if(!['town','plain','desert','fort','verse','farm'].includes(id))return;const w=cv.width,h=cv.height,t=performance.now()/1000,n=S.low?40:140,mod=(a,b)=>((a%b)+b)%b,box=(c,x,y,W,H)=>{C.fillStyle=c;C.fillRect(x|0,y|0,W,H)};C.save();
  const each=(k,f)=>DROPS.slice(0,k).forEach(f);
- if(id=='desert'){const g=Math.max(0,Math.sin(t*.45));box(`rgba(214,170,90,${.08+g*.22})`,0,0,w,h);each(n*(.3+g*.7),([a,b,s])=>box('#f0d79acc',mod(a*w+t*260*s*(1+g),w+20)-10,mod(b*h+Math.sin(t*3+a*9)*8,h),3+g*10*s|0,1))}
- else if(id=='fort'){box('rgba(20,20,60,.18)',0,0,w,h);each(n,([a,b,s])=>box('#a8c0ffaa',mod(a*w-t*60*s,w),mod(b*h+t*240*s,h),1,6));if(!S.low&&mod(t,11)<.12)box('rgba(230,235,255,.35)',0,0,w,h)}
- else if(id=='verse')each(n*.35,([a,b,s])=>box(s>1?'#ffc0dd':'#f08ac0',mod(a*w+Math.sin(t+a*20)*18,w),mod(b*h+t*22*s,h),3,2));
+ if(id=='desert'){const g=storm()?1:.12;box(`rgba(214,170,90,${.08+g*.22})`,0,0,w,h);each(n*(.3+g*.7),([a,b,s])=>box('#f0d79acc',mod(a*w+t*260*s*(1+g),w+20)-10,mod(b*h+Math.sin(t*3+a*9)*8,h),3+g*10*s|0,1))}
+ else if(id=='fort'){box('rgba(20,20,60,.18)',0,0,w,h);each(n,([a,b,s])=>box('#a8c0ffaa',mod(a*w-t*60*s,w),mod(b*h+t*240*s,h),1,6));if(!S.low&&storm()&&mod(t,4)<.12)box('rgba(230,235,255,.35)',0,0,w,h)}
+ else if(id=='verse')each(n*(storm()?1:.2),([a,b,s])=>box(s>1?'#ffc0dd':'#f08ac0',mod(a*w+Math.sin(t+a*20)*18,w),mod(b*h+t*22*s,h),3,2));
  else if(mod(t,100)>65){box('rgba(30,50,80,.12)',0,0,w,h);each(n*.6,([a,b,s])=>box('#b8d8ff99',mod(a*w-t*30,w),mod(b*h+t*190*s,h),1,4))}
  else each(8,([a,b,s])=>box('#9fd87a',mod(a*w+t*25*s,w),mod(b*h+t*9+Math.sin(t*2+a*9)*6,h),3,2));
  C.restore()}
@@ -2702,4 +2702,78 @@ const rnW=render;render=()=>{rnW();weather()};
 
 </script>
 <script src="bgm.js"></script>
+<script>
+/* ===== 클리어 이펙트 · 차단벽 예고 · 날씨 연동 · 특선 요리 · 음악/효과음 분리 ===== */
+function celebrate(title,sub,col){const o=document.createElement('div');o.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:99;overflow:hidden';
+ o.innerHTML=`<div style="position:absolute;left:0;right:0;top:22%;text-align:center;background:#000c;border-block:3px solid ${col};padding:10px 6px;color:${col};font-size:24px;text-shadow:2px 2px #000">★ ${title} ★<div style="font-size:12px;color:#fff">${sub}</div></div>`;app.append(o);
+ const calm=S?.low||matchMedia('(prefers-reduced-motion:reduce)').matches;
+ if(!calm){o.firstChild.animate([{transform:'scale(1.6)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:250,easing:'steps(5)'});
+  for(let i=0;i<40;i++){const d=document.createElement('i'),a=Math.random()*6.28,r=60+Math.random()*180;d.style.cssText=`position:absolute;left:50%;top:28%;width:6px;height:6px;background:${[col,'#fff','#3dff94'][i%3]}`;o.append(d);d.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+60}px)`,opacity:0}],{duration:900+Math.random()*600,easing:'steps(14)',fill:'forwards'})}}
+ jingle();setTimeout(()=>o.remove(),2200)}
+const xpF=gainXp;gainXp=n=>{const lv=S.lv;xpF(n);if(S.lv>lv)celebrate('레벨 업',`Lv.${lv} → Lv.${S.lv}`,'#ffd35a')};
+const toF=toast;toast=t=>{toF(t);const s=String(t);if(s.startsWith('퀘스트 목표 달성'))celebrate('퀘스트 달성','NPC에게 보고하세요','#7cf0ff');else if(s.startsWith('보상:'))celebrate('퀘스트 완료',s,'#3dff94')};
+const dlF=dlg;dlg=(name,text,...r)=>{dlF(name,text,...r);if(/^★ .*승급!/.test(text))celebrate('승급',text.split('\n')[0].replace(/★/g,''),'#ff8ab0')};
+
+/* 차단벽 예고: 다음 웨이브에 길이 바뀌면 점선으로 표시 */
+const tdF=tdRender;tdRender=()=>{tdF();if(!D||D.over||!D.wave||D.wave>=D.final||waveRule(D.wave+1).cut==D.cut)return;const p=D.cut?D.m.path:D.m.alt;
+ C.save();C.strokeStyle='#ffd35a';C.lineWidth=4;C.setLineDash([8,6]);C.lineDashOffset=-time*24;C.beginPath();p.forEach(([x,y],i)=>i?C.lineTo(x,y):C.moveTo(x,y));C.stroke();C.restore();txt('⚠ 다음 웨이브: 점선으로 길 변경',200,232,'#ffd35a')};
+
+/* 날씨 연동: 비 오면 자동 물주기, 섬 폭풍 때 희귀 몬스터 */
+const raining=()=>(performance.now()/1000)%100>65,storm=()=>(performance.now()/1000)%90>65;
+let wxT=0,stormMob=null,stormDone=false;
+const upW=update;update=dt=>{upW(dt);if((wxT-=dt)>0||mode!='play')return;wxT=1;
+ if(['town','plain','farm'].includes(Z?.id)&&raining()){let n=0;for(const p of plots())if(p&&!p.w){p.w=Date.now();p.k=kills();n++}if(n){save()}}
+ const I=ISLE[Z?.id];if(!storm()){stormDone=false;return}
+ if(!I||NET.on||AR||P.down>0)return;
+ if(Z.id=='fort'){const a=Math.random()*6.28,d=Math.random()*40;bolts.push({z:Z.id,x:P.x+Math.cos(a)*d,y:P.y+Math.sin(a)*d,t:1.2});return}
+ if(stormDone==Z.id||!['desert','verse'].includes(Z.id))return;const [mob]=pick(I.areas);let x,y,k=0;do{const a=Math.random()*6.28;x=P.x+Math.cos(a)*90;y=P.y+Math.sin(a)*90}while(blocked(x,y)&&++k<30);if(blocked(x,y))return;
+ stormDone=Z.id;const e=mkEnemy(mob,x,y,false,3);e.aggro=true;e.storm=Z.id;E.push(e);stormMob=e};
+const kW=kill;kill=(e,src)=>{kW(e,src);if(!e.storm)return;e.dead=9999;const k=Object.keys(CROP).find(k=>CROP[k][4]==e.storm);if(k){add('seed',k,3);save();celebrate(e.storm=='verse'?'꽃바람 정령 처치':'모래폭풍 몬스터 처치',`${CROP[k][0]} 씨앗 3개`,'#c8a8ff')}};
+const rnS=render;render=()=>{rnS();const e=stormMob;if(e&&!e.dead&&E.includes(e))txt(e.storm=='verse'?'꽃바람 정령':'모래폭풍',e.x-cam.x,e.y-cam.y-28,'#c8a8ff')};
+
+/* 성채 낙뢰: 노란 원이 뜬 뒤 떨어짐 */
+let bolts=[];
+const upB=update;update=dt=>{upB(dt);if(mode!='play'||paused())return;for(const b of bolts){b.t-=dt;if(b.t<=0&&!b.hit&&b.z==Z.id){b.hit=1;shake=.3;beep(60,.25,'sawtooth',.06);if(Math.hypot(P.x-b.x,P.y-b.y)<20)damagePlayer(Math.round(maxHp()*.1))}}bolts=bolts.filter(b=>b.t>-.25&&b.z==Z.id)};
+const rnB=render;render=()=>{rnB();for(const b of bolts){const x=b.x-cam.x,y=b.y-cam.y;C.save();if(b.t>0){C.strokeStyle='#ffd35a';C.lineWidth=2;C.beginPath();C.ellipse(x,y,20,10,0,0,7);C.stroke();C.globalAlpha=.25;C.fillStyle='#ffd35a';C.beginPath();C.ellipse(x,y,20*(1-b.t/1.2),10*(1-b.t/1.2),0,0,7);C.fill()}else{C.strokeStyle='#fff';C.lineWidth=3;C.beginPath();C.moveTo(x+8,0);C.lineTo(x-5,y*.4);C.lineTo(x+6,y*.7);C.lineTo(x,y);C.stroke()}C.restore()}};
+/* 평원 소나기: 딸기 씨앗이 더 잘 나옴 */
+const kR=kill;kill=(e,src)=>{kR(e,src);if(Z?.id=='plain'&&raining()&&!e.boss&&Math.random()<.1){add('seed','berry',1);save()}};
+
+/* 오늘의 특선 요리: 효과 1.5배 */
+const menuToday=()=>{const k=Object.keys(DISH);return k[Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5)%k.length]};
+const eatF=eat;eat=k=>{if(!count('food',k))return;eatF(k);if(k==menuToday()){S.meal.fx=Object.fromEntries(Object.entries(S.meal.fx).map(([a,v])=>[a,v*1.5]));save();toast(`오늘의 특선! ${DISH[k].n} 효과 1.5배`)}};
+const kitF=kitchen;kitchen=()=>{kitF();$('dlg').querySelector('.cookw')?.append(` 오늘의 특선: ${DISH[menuToday()].n} (효과 1.5배)`)};
+
+/* 설정: 배경음악 따로 */
+new MutationObserver(()=>{const b=document.querySelector('[data-act=mute]');if(!b)return;if(!b.dataset.sfx){b.dataset.sfx=1;b.textContent=`효과음: ${S.mute?'끔':'켬'}`;
+ const m=document.createElement('button');m.textContent=`배경음악: ${S.noBgm?'끔':'켬'}`;m.onclick=()=>{S.noBgm=!S.noBgm;m.textContent=`배경음악: ${S.noBgm?'끔':'켬'}`;save()};b.after(' ',m)}}).observe(document.body,{subtree:true,childList:true});
+</script>
+<script>
+/* ===== 날씨 한정 물고기 · 학자 부탁 · 동행 지원 능력 ===== */
+const wxOn=z=>z=='town'||z=='plain'?raining():storm();
+for(const [n,z,base,col,p] of [['빗방울 잉어','town',0,'#6ab8ff',260],['무지개 피라미','plain',1,'#ff8ad0',320],['모래폭풍 장어','desert',2,'#e8c060',520],['번개 메기','fort',3,'#ffe45a',700],['꽃바람 붕어','verse',4,'#ff9ad0',820]]){
+ const src=FART[FISH.findIndex(f=>f[6]==z)]||FART[base],c=canvas(src.width,src.height),g=c.getContext('2d');g.drawImage(src,0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=.55;g.fillStyle=col;g.fillRect(0,0,c.width,c.height);
+ FISH.push([n,'',1,20,60,3,z,p,true]);FART.push(c)}
+const fpW=fishPick;fishPick=(gold,mul)=>{const f=FISH.find(f=>f[8]&&f[6]==Z.id);return f&&wxOn(Z.id)&&Math.random()<.25?f:fpW(gold,mul)};
+
+/* 학자 부탁: 동행 중인 학자가 먹고 싶은 요리. 그 요리를 먹으면 완료, 3번마다 LV +1 */
+const ASK=['stew','grill','pancake','soup'];
+const askOf=id=>ASK[[...id+today()].reduce((a,c)=>a+c.charCodeAt(0),0)%ASK.length];
+const askDone=id=>S.req?.[id]?.d==today();
+const eatR=eat;eat=k=>{const had=count('food',k),id=compId();eatR(k);if(!had||!id||askDone(id)||askOf(id)!=k)return;
+ const r=((S.req||={})[id]||={n:0});r.d=today();r.n++;let up=r.n%3==0&&S.sch[id].lv<schMax(id);if(up)S.sch[id].lv++;save();
+ celebrate('학자 부탁 완료',up?`${unit(id).n} Lv.${S.sch[id].lv}`:`${unit(id).n} 친밀도 ${r.n%3||3}/3`,'#ffb070')};
+const rnR=render;render=()=>{rnR();const id=compId();if(!id||comp.id!=id||askDone(id)||alive().some(e=>dist(e,P)<140))return;
+ if(time%12<4)txt(`${DISH[askOf(id)].n} 먹고 싶어`,comp.x-cam.x,comp.y-cam.y-28,'#ffb070')};
+
+/* 동행 지원: 나이팅게일 = 회복 또는 공격 버프, 알하젠 = 거울 방패 */
+let buffUntil=0,mirror=false;
+const caR=compAct;compAct=id=>{const fighting=P.down<=0&&P.hp>0&&alive().some(e=>(e.aggro||AR)&&dist(e,P)<140);
+ if(id=='nightingale'&&fighting&&P.hp>maxHp()*.7){comp.atk=time+.35;buffUntil=time+6;fl('공격 +10%',P.x,P.y-28,'#ff8ab0');ringFx(P.x,P.y-7,20,unit(id).col,.5);return 18}
+ if(id=='alhazen'){if(!fighting||mirror)return .5;comp.atk=time+.35;mirror=true;ringFx(P.x,P.y-7,22,unit(id).col,.6);return 14}
+ return caR(id)};
+const pwR=power;power=s=>pwR(s)*(time<buffUntil?1.1:1);
+const dmR=damagePlayer;damagePlayer=(d,from)=>{if(!mirror||P.inv>0||P.hp<=0||compId()!='alhazen')return dmR(d,from);
+ mirror=false;P.inv=.8;fl('거울 반사!',P.x,P.y-30,'#7de8ff');ringFx(P.x,P.y-7,26,'#7de8ff',.4);const e=nearest(P.x,P.y,160);if(e)hurt(e,power('w')*2*supMul('alhazen'),'#7de8ff',{src:'w',dot:true})};
+const rnM=render;render=()=>{rnM();if(!mirror||compId()!='alhazen')return;C.save();C.strokeStyle='#7de8ff';C.globalAlpha=.6;C.lineWidth=2;C.beginPath();C.ellipse(P.x-cam.x,P.y-cam.y-7,13,16,0,0,7);C.stroke();C.restore()};
+</script>
 </html>
