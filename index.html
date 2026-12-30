@@ -3382,4 +3382,9 @@ const dmR=damagePlayer;damagePlayer=(d,from)=>{if(!mirror||P.inv>0||P.hp<=0||com
 const rnM=render;render=()=>{rnM();if(!mirror||compId()!='alhazen')return;C.save();C.strokeStyle='#7de8ff';C.globalAlpha=.6;C.lineWidth=2;C.beginPath();C.ellipse(P.x-cam.x,P.y-cam.y-7,13,16,0,0,7);C.stroke();C.restore()};
 </script>
 </html>
-<script src="cloud.js"></script>
+<!-- 구글 로그인 준비중: 다시 켜려면 이 script 블록을 <script src="cloud.js"></script> 로 바꾸세요 -->
+<script>
+(()=>{const btn=document.createElement('button');btn.type='button';btn.textContent='구글 로그인 준비중';btn.disabled=true;
+const box=document.createElement('div');box.style.cssText='display:flex;justify-content:center';box.append(btn);
+document.getElementById('bCont').parentElement.after(box)})();
+</script>
