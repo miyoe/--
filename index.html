@@ -220,7 +220,7 @@ const ABIL={
  lit:{n:'국문학',disc:'hum',r:1,col:'#ffb0d0',tags:['서사'],m1:M('운문탄','shot',{speed:230,g:'詩'}),z:M('침묵의 행간','nova',{radius:62,mul:1.2,silence:4}),x:cg('서사 전개',1.5,3,sh({speed:170,g:'文',pierce:true,mul:1.8,rad:12,silence:3})),c:M('여백','stop',{radius:90,dur:2}),v:M('대하소설','zone',{radius:100,dur:5,mul:.8,g:'글',silence:1,near:true}),f:M('행갈이','dash',{d:100,mul:1.3})},
  thermo:{n:'열역학',disc:'sci',r:1,col:'#ff8a3d',tags:['열역학'],m1:M('불씨','shot',{speed:220,g:'▲',burn:1.5}),z:M('열전도','chain',{jumps:3,mul:1.3,burn:2}),x:cg('PV=nRT',1.6,2.5,sh({speed:150,g:'◉',pierce:true,mul:1.5,rad:11,burn:1.5})),c:M('기체 팽창','nova',{radius:80,mul:1.4,kb:320,burn:1.5,g:'○'}),v:M('엔트로피 폭주','rain',{n:18,radius:110,mul:1.2,g:'✹'}),f:M('대류 도약','dash',{d:90,mul:1.2,burn:1.5})},
  newton:{n:'뉴턴역학',disc:'sci',r:2,col:'#b98aff',tags:['역학'],m1:M('작용','slash',{range:32,arc:1.8,kb:160,mul:1.1}),z:M('관성','nova',{radius:64,mul:1.5,kb:420,coast:true}),x:cg('가속도',1.6,4,sh({speed:60,acc:420,g:'apple',pierce:true,mul:1.7,rad:10,kb:200})),c:M('탄성 충돌','shot',{speed:260,g:'●',count:3,spread:.7,pierce:true,mul:1.7,rad:11,kb:340,life:.7}),v:M('만유인력','meteor',{radius:90,mul:9,pull:true,g:'apple'}),f:M('운동량 도약','dash',{d:100,mul:1.6})},
- optics:{n:'광학',disc:'sci',r:2,col:'#7ff7ff',tags:['광학'],m1:M('광선','shot',{speed:420,g:'|',pierce:true}),z:M('프리즘','shot',{speed:300,g:'◇',count:7,spread:1.6,mul:.8,pierce:true}),x:cg('집광 렌즈',1.6,4,mt({radius:56,mul:2.2,g:'☼'})),c:ch('광선 절단',1.6,.08,sh({speed:600,g:'═',pierce:true,mul:.3,rad:9})),v:M('회절 격자','rain',{n:24,radius:120,mul:1.5,bolt:true,g:'|'}),f:M('굴절 이동','dash',{d:120,mul:1.6})},
+ optics:{n:'광학',disc:'sci',r:2,col:'#7ff7ff',tags:['광학'],m1:M('광선','shot',{rad:10,home:true,speed:420,g:'|',pierce:true}),z:M('프리즘','shot',{speed:300,g:'◇',rad:10,count:7,spread:1.1,mul:.8,pierce:true}),x:cg('집광 렌즈',1.6,4,mt({radius:56,mul:2.2,g:'☼'})),c:ch('광선 절단',1.6,.08,sh({speed:600,g:'═',pierce:true,mul:.3,rad:13,home:true})),v:M('회절 격자','rain',{n:24,radius:120,mul:1.5,bolt:true,g:'|'}),f:M('굴절 이동','dash',{d:120,mul:1.6})},
  music:{n:'화성학',disc:'art',r:3,col:'#ffd35a',tags:['대위법'],m1:M('4박자','shot',{speed:240,g:'♪',beat:true}),z:ch('스타카토',3,.11,sh({speed:300,g:'♩',mul:.4,spread:.45})),x:cg('크레셴도',1.5,3,nv({radius:60,mul:1.6,g:'♫',kb:150,rings:4,buff:true})),c:M('쉼표','stop',{radius:110,dur:3}),v:M('교향곡','zone',{radius:120,dur:5,mul:1.1,g:'♫',staff:true,buff:true}),f:M('글리산도','dash',{d:110,mul:1.3})},
  maxwell:{n:'전자기학',disc:'sci',r:3,col:'#5ad8ff',tags:['광학','역학'],m1:M('방전','chain',{jumps:2,mul:.9}),z:ch('연속 방전',2.5,.12,M('','chain',{jumps:3,mul:.38})),x:cg('유도 전류',1.8,4,sh({speed:210,g:'◎',pierce:true,mul:1.8,rad:12})),c:M('전자기 펄스','nova',{shock:3,radius:110,mul:1.1,silence:3,g:'⌁'}),v:M('낙뢰 폭풍','rain',{shock:4,n:30,radius:130,mul:1.8,bolt:true,g:'⚡'}),f:M('플라즈마 도약','dash',{d:120,mul:1.8})},
  relativity:{n:'상대성이론',disc:'sci',r:4,col:'#ff4f81',tags:['역학','해석'],m1:M('광속탄','shot',{speed:480,g:'c',pierce:true}),z:M('시간 지연','zone',{radius:64,dur:5,mul:.7,slow:true,g:'◷',near:true}),x:cg('E = mc²',1.8,5,mt({radius:74,mul:2.8,g:'E'})),c:M('고유 시간','stop',{radius:160,dur:4}),v:M('중력파','nova',{radius:150,mul:14,kb:300,rings:5,g:'≋'}),f:M('시공간 도약','dash',{d:150,mul:2})},
@@ -1298,6 +1298,9 @@ const moveOf=k=>{const s=src();if(s=='a'&&k=='m1'&&!isOpen('a',S.ability,'m1'))r
 let mouse={x:0,y:0,on:false,down:false},touch=matchMedia('(pointer:coarse)').matches,gun={ammo:null,reload:0,at:0,boost:false},bowT=0,parryT=0,swing=null;
 /* 직접 조준: 스킬 버튼을 누른 채 끌면 그 방향·거리로 나감. 짧게 누르면 자동(근처 몹 → 이동 방향) */
 let aimDir=null,aimS=null,padAim=null;
+/* 유도: 진행 방향 앞(약 35°) 90 거리 안의 아직 안 맞은 적 쪽으로 살짝 휘어짐 */
+function steer(s,dt){let best=null,bd=90;for(const e of alive()){if(s.hit.has(e))continue;const dx=e.x-s.x,dy=e.y-7-s.y,d=Math.hypot(dx,dy),diff=Math.atan2(Math.sin(Math.atan2(dy,dx)-s.a),Math.cos(Math.atan2(dy,dx)-s.a));if(d<bd&&Math.abs(diff)<.6){bd=d;best=diff}}
+ if(best!=null)s.a+=clamp(best,-7*dt,7*dt)}
 const withAim=(v,f)=>{const old=aimDir;aimDir=v||null;try{f()}finally{aimDir=old}};
 /* 조준한 방향의 부채꼴 안에서 가장 가까운 몹 */
 function coneT(a,range){let best=null,bd=range;for(const e of alive()){const d=dist(e,P);if(d<bd&&Math.abs(Math.atan2(Math.sin(Math.atan2(e.y-P.y,e.x-P.x)-a),Math.cos(Math.atan2(e.y-P.y,e.x-P.x)-a)))<(e.boss?.45:.3)){best=e;bd=d}}return best}
@@ -1316,7 +1319,7 @@ function cast(mv,color,pow,opt={}){mv={...mv};const s=opt.s||'w';lastSrc=s;if(mv
  case'slash':{const R=mv.range;swing={a,arc:mv.arc,R,c,t:.18};if(s=='w')swingArt(S.weapon,a,mv.arc,R);beep(260,.05,'sawtooth');slashFx(a,mv.arc,R,c);for(let i=0;i<6;i++){const an=a+rnd(-mv.arc,mv.arc)/2;fx(.2,p=>dot(P.x+Math.cos(an)*R*(.7+p*.4),P.y-7+Math.sin(an)*R*(.7+p*.4),c,2))}
    around(P.x,P.y,R,e=>{let da=Math.atan2(e.y-P.y,e.x-P.x)-a;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<mv.arc/2+.3)hurt(e,d,null,{...H,kb:mv.kb||70})});break}
  case'shot':{if(s=='w')mythMuzzle(a);const n=mv.count||1;for(let i=0;i<n;i++){let an=a+(n>1?(i/(n-1)-.5)*mv.spread:mv.spread?rnd(-.5,.5)*mv.spread:0),big=1;if(mv.beat){beat=beat%4+1;if(beat==4){big=3;fl('강박!',P.x,P.y-24,c);buffT=Math.max(buffT,2)}}
-   SH.push({x:P.x,y:P.y-7,a:an,v:mv.speed,acc:mv.acc||0,life:(mv.life||.35)*(1+syn('range')),g:mv.g=='digit'?String(1+Math.random()*9|0):mv.g,c,d:d*(big>1?3:1),pierce:mv.pierce||big>1,rad:(mv.rad||6)*size*(big>1?1.8:1),big:big*size,hit:new Set,burn:mv.burn,freeze:mv.freeze,poison:mv.poison,shock:mv.shock,bleed:mv.bleed,vuln:mv.vuln,silence:mv.silence,kb:mv.kb||40,src:s,crit:opt.crit,weak:opt.weak})}beep(520,.04,'triangle');break}
+   SH.push({home:mv.home,x:P.x,y:P.y-7,a:an,v:mv.speed,acc:mv.acc||0,life:(mv.life||.35)*(1+syn('range')),g:mv.g=='digit'?String(1+Math.random()*9|0):mv.g,c,d:d*(big>1?3:1),pierce:mv.pierce||big>1,rad:(mv.rad||6)*size*(big>1?1.8:1),big:big*size,hit:new Set,burn:mv.burn,freeze:mv.freeze,poison:mv.poison,shock:mv.shock,bleed:mv.bleed,vuln:mv.vuln,silence:mv.silence,kb:mv.kb||40,src:s,crit:opt.crit,weak:opt.weak})}beep(520,.04,'triangle');break}
  case'nova':{const R=mv.radius*size,rings=mv.rings?1+Math.round((k??1)*mv.rings):1;for(let i=0;i<rings;i++)later(i*.16,()=>{const r=R*(1+i*.3);ringFx(P.x,P.y-4,r,c);ringFx(P.x,P.y-4,r*.7,'#fff',.25);flashFx(P.x,P.y-4,r*.5,c);rayFx(P.x,P.y-4,r,c,.3,12);if(mv.g)for(let j=0;j<10;j++){const an=j/10*6.28;fx(.5,p=>txt(mv.g,P.x+Math.cos(an)*r*p,P.y+Math.sin(an)*r*p,c))}
    around(P.x,P.y,r,e=>hurt(e,d/(rings>1?1.6:1),c,{...H,kb:mv.kb||90,coast:mv.coast}));beep(200+i*80,.1,'triangle',.04)});shake=Math.max(shake,.12+k*.2);break}
  case'dash':{const x=P.x,y=P.y,hit=new Set;for(let i=0;i<mv.d/6;i++){move(P,Math.cos(a)*6,Math.sin(a)*6);if(i%2==0){const X=P.x,Y=P.y,d0=P.dir,fl_=d0=='side'?P.flip:1;fx(.35,p=>{glow(X,Y-7,13,c,.55*(1-p));C.globalAlpha=.55*(1-p);sprite(playerSpr[d0][0],X,Y,fl_,1,true);C.globalAlpha=1})}for(const e of alive())if(!hit.has(e)&&dist(e,P)<(e.boss?28:18)){hit.add(e);hurt(e,d,c,{...H,kb:100})}}P.inv=Math.max(P.inv,.3);boltFx(x,y-7,P.x,P.y-7,c);beep(700,.08,'sawtooth');
@@ -1609,7 +1612,7 @@ function update(dt){
   if(h.mv.t=='channel'){if((h.tick-=dt)<=0){h.tick=h.mv.rate;withAim(h.aim,()=>cast(h.mv.sub,h.c,power(h.s),{s:h.s}))}el.innerHTML=`<div class="bar"><i style="width:${(1-h.t/h.mv.dur)*100}%;background:${h.c}"></i><span>연사 중</span></div>`;if(h.t>=h.mv.dur)release(h.k)}
   else{const p=Math.min(1,h.t/h.mv.dur);el.innerHTML=`<div class="bar"><i style="width:${p*100}%;background:${h.c}"></i><span>${p>=1?'최대! 떼서 발사':'차징'}</span></div>`;if(Math.random()<.5){const a=rnd(0,6.28),x=P.x+Math.cos(a)*20,y=P.y-7+Math.sin(a)*20;fx(.25,q=>dot(x+(P.x-x)*q,y+(P.y-7-y)*q,h.c,2))}if(h.t>h.mv.dur+1.2)release(h.k)}}
  for(const t of [...TM])if((t.t-=dt)<=0){const i=TM.indexOf(t);if(i>=0){TM.splice(i,1);t.f()}}
- SH=SH.filter(s=>{s.v+=s.acc*dt;s.x+=Math.cos(s.a)*s.v*dt;s.y+=Math.sin(s.a)*s.v*dt;s.life-=dt;
+ SH=SH.filter(s=>{if(s.home)steer(s,dt);s.v+=s.acc*dt;s.x+=Math.cos(s.a)*s.v*dt;s.y+=Math.sin(s.a)*s.v*dt;s.life-=dt;
   for(const e of E){if(e.dead||s.hit.has(e))continue;if(Math.hypot(e.x-s.x,e.y-7-s.y)<s.rad+(e.boss?14:7)){s.hit.add(e);hurt(e,s.d,s.c,{src:s.src,kb:s.kb,burn:s.burn,freeze:s.freeze,poison:s.poison,shock:s.shock,bleed:s.bleed,vuln:s.vuln,silence:s.silence,crit:s.crit,fx:s.x-Math.cos(s.a)*10,fy:s.y-Math.sin(s.a)*10});if(!s.pierce)return false}}
   return s.life>0});
  ES=ES.filter(s=>{s.x+=Math.cos(s.a)*s.v*dt;s.y+=Math.sin(s.a)*s.v*dt;s.life-=dt;if(Math.hypot(P.x-s.x,P.y-7-s.y)<7){damagePlayer(s.d);return false}return s.life>0});
@@ -2372,7 +2375,7 @@ ABIL.quantum={n:'양자역학',disc:'sci',r:4,col:'#6fffe9',tags:['해석','광�
 REL.quantum='chance';SIGIL.quantum='ψℏΔΨ';GICON.aquantum=gearIcon('a','maxwell');
 ABIL.relativity.x.sub=M('','emc',{radius:120,mul:2.8});
 ABIL.astro.x.sub=M('','sn',{radius:140,mul:2.2});
-ABIL.optics.x.sub=M('','shot',{speed:700,g:'═',pierce:true,mul:4,rad:18});
+ABIL.optics.x.sub=M('','shot',{speed:700,g:'═',pierce:true,mul:4,rad:26,home:true,burn:3});
 const FN={history:'시대 도약',econ:'차익 이동',law:'즉시 항고',philo:'초월',painting:'번짐 이동',dance:'샤세',cinema:'장면 전환',math:'좌표 이동',sculpt:'석재 질주',lit:'행간 도약',thermo:'폭발 추진',newton:'중력 반전',optics:'광속 이동',music:'글리산도 질주',maxwell:'번개 전이',relativity:'시간 도약',astro:'웜홀'};
 for(const k in FN)ABIL[k].f.n=FN[k];
 function blast(x,y,R,d,c,H){shake=.7;for(let i=0;i<4;i++)later(i*.12,()=>ringFx(x,y,R*(.4+i*.25),i%2?'#fff':c,.7));fx(1.1,p=>{glow(x,y,R*(.5+p),c,1-p);glow(x,y,R*.6*(1-p),'#ffffff',1);C.save();C.globalAlpha=Math.max(0,.8-p*3);C.fillStyle='#fff';C.fillRect(cam.x-9,cam.y-9,cv.width+18,cv.height+18);C.restore()});rayFx(x,y,R*1.4,c,.9,24);crackFx(x,y,R*.8,c);burst(x,y,c,60,R);around(x,y,R,e=>hurt(e,d,c,{...H,kb:300,fx:x,fy:y}));beep(45,.6,'sawtooth',.1)}
@@ -2380,7 +2383,7 @@ const cast0=cast;cast=(mv,color,pow,opt={})=>{const s=opt.s||'w',a=s=='a'&&ABIL[
  if(mv.t=='emc'||mv.t=='sn'||mv.t=='nuke'){lastSrc=s;const t=nearest(P.x,P.y,130),x=t?t.x:P.x,y=t?t.y:P.y,R=mv.radius*.65;
   fx(.6,p=>{for(let i=0;i<28;i++){const an=i*.7+p*5,r=R*(1-p)*(1+i%3*.2);dot(x+Math.cos(an)*r,y+Math.sin(an)*r*.6,i%2?c:'#fff',3)}glow(x,y,8+p*30,c,p);txt(mv.t=='sn'?'✦':'Δm → E',x,y-30,'#fff')});
   later(.6,()=>{blast(x,y,R,d,c,mv.t=='nuke'?{...H,poison:2}:H);if(mv.t=='nuke'){fx(1.4,p=>{const h=70*Math.min(1,p*2);C.globalAlpha=1-p;C.fillStyle='#ff9a3d';C.fillRect(x-7,y-h,14,h);for(const [i,j,r] of [[0,0,26],[-18,6,17],[18,6,17],[0,-10,18]]){C.beginPath();C.arc(x+i,y-h+j,r*(.5+p),0,7);C.fill()}C.globalAlpha=1});for(let i=1;i<7;i++)later(i*.15,()=>blast(x+rnd(-R,R),y+rnd(-R,R)*.6,R*.35,d*.1,'#d8ff6a',{...H,poison:1}))}});return}
- if(a&&a.f.n==mv.n){const x=P.x,y=P.y,id=S.ability;lastSrc=s;const an=aim(150).a,D=mv.d*.65,blink=['philo','cinema','math','lit','optics','maxwell','relativity','astro','quantum'].includes(id);face(an);P.inv=Math.max(P.inv,.35);
+ if(a&&a.f.n==mv.n){const x=P.x,y=P.y,id=S.ability;lastSrc=s;const an=aimDir?aimDir.a:Math.atan2(P.dy,P.dx),D=mv.d*.65,blink=['philo','cinema','math','lit','optics','maxwell','relativity','astro','quantum'].includes(id);face(an);P.inv=Math.max(P.inv,.35);
   if(blink){for(let l=D;l>0;l-=6){const X=x+Math.cos(an)*l,Y=y+Math.sin(an)*l;if(!blocked(X,Y)){P.x=X;P.y=Y;break}}}else for(let i=0;i<D/6;i++){move(P,Math.cos(an)*6,Math.sin(an)*6);const X=P.x,Y=P.y,g={history:'卷',econ:'$',law:'§',painting:'●',dance:'✦',sculpt:'▮',thermo:'▲',newton:'↑',music:'♪'}[id];fx(.5,p=>txt(g,X,Y-(id=='newton'?p*30:p*8),c))}
   const X=P.x,Y=P.y;if(id=='maxwell')boltFx(x,y,X,Y,c);else if(id=='optics')wline&&fx(.3,p=>{C.globalAlpha=1-p;C.strokeStyle=c;C.lineWidth=6;C.beginPath();C.moveTo(x,y-7);C.lineTo(X,Y-7);C.stroke();C.globalAlpha=1});
   else if(blink){for(const [u,v] of [[x,y],[X,Y]]){ringFx(u,v-7,22,c,.4);burst(u,v-7,c,10,20,{math:'+',lit:'文',relativity:'◷',astro:'★',quantum:'ψ'}[id])}}
@@ -2499,7 +2502,7 @@ const SC={
 '만유인력':[2.2,100,6,(x,y,p,R)=>{if(p<.65){N(24,(i,a)=>{const r=R*(1-(p*3+i*.04)%1);ln([[x+Math.cos(a)*r,y+Math.sin(a)*r*.6],[x+Math.cos(a)*(r+14),y+Math.sin(a)*(r+14)*.6]],'#b98aff',2)});ci(x,y,6+p*10,'#b98aff',1)}else{const q=m1_(1,(p-.65)*5);apple(x,y-160*(1-q*q)-18,26);if(q>=1)ci(x,y,R*(p-.85)*5,'#fff')}T2('F = G·Mm/r²',x,y+40,'#fff')}],
 '프리즘':[.9,75,3,(x,y,p,R)=>{ln([[x-70,y],[x-10,y]],'#fff',4);ln([[x,y-18],[x-17,y+12],[x+17,y+12],[x,y-18]],'#cff',3);['#f33','#f93','#fe3','#3d6','#39f','#44c','#93f'].forEach((k,i)=>ln([[x+6,y],[x+6+R*m1_(1,p*2),y+(i-3)*13]],k,4))}],
 '집광 렌즈':[1.2,42,4,(x,y,p)=>{C.save();C.translate(x,y-55);C.scale(1,.3);ci(0,0,34,'#bff4ff66',1);ci(0,0,34,'#fff');C.restore();for(const k of [-30,-15,0,15,30])ln([[x+k,y-140],[x+k,y-55],[x,y]],'#fff6a0',p*3);glow(x,y,8+p*26,'#ffd35a',1);if(p>.6)N(6,(i,a)=>T2('▲',x+Math.cos(a)*14,y-Math.abs(Math.sin(time*9+i))*12,'#ff7a2a'))}],
-'광선 절단':[.18,26,1,(x,y)=>{ln([[P.x,P.y-7],[x,y]],'#ff5a7a',5);ln([[P.x,P.y-7],[x,y]],'#fff',1);ln([[x-14,y-14],[x+14,y+14]],'#fff',2);spark(x,y,9,'#ff5a7a')}],
+'광선 절단':[.18,34,1,(x,y)=>{ln([[P.x,P.y-7],[x,y]],'#ff5a7a',5);ln([[P.x,P.y-7],[x,y]],'#fff',1);ln([[x-14,y-14],[x+14,y+14]],'#fff',2);spark(x,y,9,'#ff5a7a')}],
 '회절 격자':[1.8,100,8,(x,y,p,R)=>{for(let k=-4;k<5;k++)bx(x+k*7-2,y-90,3,28,'#789');for(let m=-3;m<4;m++){const w=14-Math.abs(m)*3;C.globalAlpha=(1-Math.abs(m)*.22)*(.6+.4*Math.sin(time*12));ln([[x,y-62],[x+m*R*.3*m1_(1,p*3),y+10]],'#7ff7ff',w/2);bx(x+m*R*.3-w/2,y-20,w,36,'#dff')}C.globalAlpha=1}],
 '스타카토':[.3,24,1,(x,y,p)=>{ci(x,y+6,3,'#ffd35a',1);ln([[x+3,y+6],[x+3,y-12]],'#ffd35a',2);ci(x,y-18,2,'#fff',1);ci(x,y,6+p*18,'#ffd35a')}],
 '크레셴도':[1.5,80,5,(x,y,p,R)=>{ln([[x+55,y-34],[x-55,y-20],[x+55,y-6]],'#ffd35a',3);['pp','p','mf','f','ff'].forEach((t,i)=>{if(p>i*.18){T2(t,x-44+i*22,y-38-i*3,'#fff',8+i*4);ci(x,y,R*(i+1)/5,'#ffd35a')}})},1],
@@ -2591,6 +2594,25 @@ const cast2=cast;cast=(mv,color,pow,opt={})=>{const nm=mv.nm||mv.n,S_=opt.s=='a'
  fx(dur,p=>{C.save();draw(x,y,p,R);C.restore()});
  for(let i=0;i<hits;i++)later(dur*(i+.6)/(hits+.2),()=>{around(x,y,R,e=>{if(stop){e.stop=e.boss?mv.dur*.3:mv.dur;e.wind=0;return}if((mv.pull||nm=='만유인력')&&!e.boss){e.kx+=(x-e.x)*3;e.ky+=(y-e.y)*3}hurt(e,d,color,{src:'a',silence:mv.silence,burn:mv.burn,freeze:mv.freeze,poison:mv.poison,shock:mv.shock,bleed:mv.bleed,vuln:mv.vuln,kb:mv.kb,coast:mv.coast});if(mv.slow)e.slow=.6});beep(150+i*30,.07,'triangle',.04);if(dur<3&&R>50)shake=Math.max(shake,.1)})};
 
+/* === 광학: 빔 기술 === */
+/* (x,y)에서 a 방향 길이 len, 반폭 w 선분에 닿은 적을 한 번씩 때림 */
+function beamHit(x,y,a,len,w,d,col,H){const c=Math.cos(a),s=Math.sin(a);for(const e of alive()){const u=e.x-x,v=e.y-7-y,t=u*c+v*s,q=Math.abs(v*c-u*s),r=e.boss?14:7;if(t>-r&&t<len+r&&q<w+r)hurt(e,d,col,{...H})}}
+/* 빔 한 줄: 처음엔 굵게 뻗고 가늘어지며 사라짐 */
+function beamFx(x,y,a,len,w,col,dur){fx(dur,p=>{const L=len*eOut(p*5),X=x+Math.cos(a)*L,Y=y+Math.sin(a)*L,k=1-c01((p-.35)/.65);C.save();C.lineCap='round';for(const [m,al,cl] of [[2.2,.3,col],[1,.95,col],[.3,1,'#ffffff']]){C.globalAlpha=al*k;C.strokeStyle=cl;C.lineWidth=Math.max(.5,w*m*(.4+.6*k));C.beginPath();C.moveTo(x,y);C.lineTo(X,Y);C.stroke()}C.restore();glow(X,Y,w*2.5,col,k*.7)})}
+/* 프리즘: 백색광이 들어가 일곱 색이 차례로 갈라짐. 색마다 상태이상이 다름 */
+const PRISM=[['#ff4a4a',{burn:2}],['#ff9a3a',{kb:220}],['#ffe45a',{shock:1.5}],['#5ae07a',{poison:1}],['#4ac8ff',{freeze:.8}],['#6a6aff',{silence:2}],['#c77dff',{vuln:3}]];
+function prismCast(a,d){const x=P.x+Math.cos(a)*18,y=P.y-7+Math.sin(a)*18,sx=P.x,sy=P.y-7;
+ fx(.85,p=>{C.save();C.globalAlpha=p<.75?1:(1-p)*4;C.translate(x,y);C.rotate(a);C.fillStyle='#cff8ff55';C.strokeStyle='#e8ffff';C.lineWidth=2;C.beginPath();C.moveTo(-7,11);C.lineTo(9,0);C.lineTo(-7,-11);C.closePath();C.fill();C.stroke();C.restore();if(p<.3){C.save();C.strokeStyle='#fff';C.lineWidth=3;C.beginPath();C.moveTo(sx,sy);C.lineTo(x,y);C.stroke();C.restore()}glow(x,y,14,'#ffffff',(1-p)*.8)});
+ PRISM.forEach(([col,H],i)=>later(.15+i*.07,()=>{const an=a+(i-3)*.14;beamFx(x,y,an,150,4,col,.4);beamHit(x,y,an,150,5,d,col,{src:'a',...H});beep(520+i*90,.07,'triangle',.05);shake=Math.max(shake,.05)}))}
+/* 회절 격자: 간섭무늬 0차 → ±1차 → ±2차로 쏜 뒤, 모두 모아 한 줄기로 */
+function gratingCast(a,d){const x=P.x,y=P.y-7,gx=x+Math.cos(a)*16,gy=y+Math.sin(a)*16,ang=m=>a+m*.3;
+ fx(2,p=>{C.save();C.globalAlpha=p<.85?1:(1-p)*6;C.translate(gx,gy);C.rotate(a);C.fillStyle='#dff';for(let k=-4;k<=4;k++)C.fillRect(-2,k*5-1,4,3);C.restore()});
+ [[0],[-1,1],[-2,2]].forEach((set,n)=>later(.15+n*.28,()=>{for(const m of set){const main=m==0,col=main?'#ffffff':Math.abs(m)==1?'#7ff7ff':'#8a9aff';beamFx(gx,gy,ang(m),210,main?8:5,col,.45);beamHit(gx,gy,ang(m),210,main?10:7,d*(main?1.2:.7),col,{src:'a'})}shake=Math.max(shake,.12);beep(330+n*180,.12,'sawtooth',.06)}));
+ later(1.05,()=>{for(let m=-2;m<=2;m++)if(m)fx(.3,p=>{const an=ang(m*(1-eOut(p)));C.save();C.globalAlpha=.8;C.strokeStyle='#7ff7ff';C.lineWidth=2;C.beginPath();C.moveTo(gx,gy);C.lineTo(gx+Math.cos(an)*210,gy+Math.sin(an)*210);C.stroke();C.restore()});beep(180,.3,'sawtooth',.05)});
+ later(1.4,()=>{beamFx(gx,gy,a,240,18,'#7ff7ff',.7);beamHit(gx,gy,a,240,18,d*1.6,'#7ff7ff',{src:'a',kb:240,fx:x,fy:y});for(let i=1;i<5;i++)ringFx(gx+Math.cos(a)*i*48,gy+Math.sin(a)*i*48,22,'#ffffff',.35);shake=.5;beep(70,.45,'sawtooth',.1)})}
+const castB=cast;cast=(mv,color,pow,opt={})=>{const nm=mv.nm||mv.n;if(opt.s!='a'||S.ability!='optics'||nm!='프리즘'&&nm!='회절 격자')return castB(mv,color,pow,opt);lastSrc='a';const A=aim(150),a=A.a;face(a);P.inv=Math.max(P.inv,.2);
+ if(nm=='프리즘')prismCast(a,pow*.55);else gratingCast(a,pow)};
+
 /* === 이동기 아이디어 === */
 function plane(x,y,X,Y){fx(1.1,p=>{const g=m1_(1,p*4),R=80*g;C.save();C.globalAlpha=p<.75?1:(1-p)*4;
  bx(x-R,y-R*.65,R*2,R*1.3,'#06201088');for(let k=-5;k<=5;k++){const u=k*16;if(Math.abs(u)<=R){ln([[x+u,y-R*.65],[x+u,y+R*.65]],'#3dff9444',1);if(Math.abs(u*.65)<=R*.65)ln([[x-R,y+u*.65],[x+R,y+u*.65]],'#3dff9444',1)}}
@@ -2607,7 +2629,7 @@ const trail={sculpt:(a,b,t,p,i)=>{bx(a-7,b-3+(1-m1_(1,p*5))*14,14,8,'#d9c3a0');b
  astro:(a,b,t,p,i)=>{const z=(1-p)*(3+t*4),Y=b-9+Math.sin(i*2+time*6)*6;ln([[a-z,Y],[a+z,Y]],'#fff',1);ln([[a,Y-z],[a,Y+z]],'#fff',1);ci(a,b+2,2+t*3,'#8a9aff');if(i%3==0)T2('★',a,b-20+p*10,'#ffe28a',9)},
  quantum:(a,b,t,p,i)=>{for(let k=0;k<4;k++)dot(a+rnd(-16,16)*(1-p),b-9+rnd(-16,16)*(1-p),'#6fffe9',2);T2('ψ',a,b-6+Math.sin(time*10+i)*9,'#6fffe9')}};
 const cast3=cast;cast=(mv,color,pow,opt={})=>{const id=S.ability,a=opt.s=='a'&&ABIL[id];if(!a||a.f.n!=mv.n)return cast3(mv,color,pow,opt);const x=P.x,y=P.y;
- if(id=='math'){const an=aim(150).a,D=mv.d*.65;let X=x,Y=y;for(let l=D;l>0;l-=6){const u=x+Math.cos(an)*l,v=y+Math.sin(an)*l;if(!blocked(u,v)){X=u;Y=v;break}}plane(x,y,X,Y);P.inv=Math.max(P.inv,.8);
+ if(id=='math'){const an=aimDir?aimDir.a:Math.atan2(P.dy,P.dx),D=mv.d*.65;let X=x,Y=y;for(let l=D;l>0;l-=6){const u=x+Math.cos(an)*l,v=y+Math.sin(an)*l;if(!blocked(u,v)){X=u;Y=v;break}}plane(x,y,X,Y);P.inv=Math.max(P.inv,.8);
   later(.5,()=>{P.x=X;P.y=Y;pillarFx(X,Y,16,color,.4);burst(X,Y-7,color,14,24,'+');around(X,Y,34,e=>hurt(e,pow*mv.mul,color,{src:'a'}))});return}
  cast3(mv,color,pow,opt);const f=trail[id];if(!f)return;const dx=P.x-x,dy=P.y-y,n=7,o=[dx/n,dy/n];fx(.8,p=>{C.save();C.globalAlpha=p<.6?1:(1-p)*2.5;for(let i=0;i<=n;i++)f(x+o[0]*i,y+o[1]*i,i/n,p,i,o);C.restore()})};
 
