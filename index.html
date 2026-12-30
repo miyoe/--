@@ -3351,3 +3351,34 @@ const dmR=damagePlayer;damagePlayer=(d,from)=>{if(!mirror||P.inv>0||P.hp<=0||com
 const rnM=render;render=()=>{rnM();if(!mirror||compId()!='alhazen')return;C.save();C.strokeStyle='#7de8ff';C.globalAlpha=.6;C.lineWidth=2;C.beginPath();C.ellipse(P.x-cam.x,P.y-cam.y-7,13,16,0,0,7);C.stroke();C.restore()};
 </script>
 </html>
+<script>
+/* ===== 임시 백업: 세이브를 파일로 내보내기·불러오기 (파이어베이스 이전 전까지) ===== */
+function exportSave(){
+ if(mode!='title')save();
+ const raw=localStorage.getItem(KEY);if(!raw)return alert('저장된 데이터가 없어요.');
+ const data={game:KEY,at:new Date().toISOString(),save:JSON.parse(raw),rank:JSON.parse(localStorage.getItem(RKEY)||'null')};
+ const a=document.createElement('a'),d=new Date(),p=n=>String(n).padStart(2,'0');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+ a.download=`qed-save-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function importSave(){
+ const f=document.createElement('input');f.type='file';f.accept='.json,application/json';
+ f.onchange=async()=>{try{
+   const data=JSON.parse(await f.files[0].text(),(k,v)=>typeof v=='string'?v.replace(/[<>]/g,''):v);
+   if(data.game!==KEY||!data.save?.pts)throw 0;
+   if(!confirm(`${data.save.name} · Lv.${data.save.lv} 세이브를 불러올까요?\n지금 이 브라우저의 저장 데이터는 덮어써집니다.`))return;
+   localStorage.setItem(KEY,JSON.stringify(data.save));
+   if(data.rank)localStorage.setItem(RKEY,JSON.stringify(data.rank));
+   save=()=>{};/* 새로고침 전에 자동 저장이 덮어쓰지 않게 */
+   location.reload()
+  }catch(e){alert('불러올 수 없는 파일이에요.')}};
+ f.click()}
+{const mk=(text,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=e=>{e.stopPropagation();fn()};return b};
+ /* 타이틀 화면 */
+ const box=document.createElement('div');box.style.cssText='display:flex;gap:6px;justify-content:center';
+ box.append(mk('백업 저장',exportSave),mk('백업 불러오기',importSave));$('bCont').parentElement.after(box);
+ /* 메뉴 → 설정 */
+ new MutationObserver(()=>{const t=document.querySelector('#body [data-act=title]');if(!t||$('body').querySelector('.bkup'))return;
+  const row=document.createElement('p');row.className='bkup';row.append(mk('백업 파일 저장',exportSave),' ',mk('백업 불러오기',importSave));t.parentElement.after(row)}).observe($('body'),{subtree:true,childList:true})}
+</script>
+<script src="cloud.js"></script>
