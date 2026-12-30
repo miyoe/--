@@ -1,6 +1,6 @@
 /* ===== 구글 로그인 · 클라우드 세이브 · 온라인 랭킹 (Supabase) =====
    아래 두 값만 채우면 켜집니다. 비어 있으면 게임은 지금처럼 이 브라우저에만 저장합니다. */
-const SUPA_URL='';   // 예: https://abcdefgh.supabase.co
+const SUPA_URL='https://joflcndehdqeglhxvxnp.supabase.co';   // 예: https://abcdefgh.supabase.co
 const SUPA_KEY='';   // publishable(anon) 키. secret / service_role 키는 절대 넣지 마세요
 (()=>{
 if(!SUPA_URL||!SUPA_KEY)return;
@@ -35,7 +35,7 @@ async function upload(rev){/* rev: 마지막으로 본 클라우드 버전. null
 
 async function push(){
  if(!ready||busy)return;busy=true;
- try{if(mode!='title')save();const m=meta();if(local()&&local()!==m.last)await upload(m.rev);await ranks()}
+ try{if(mode!='title')save();const m=meta();if(local()&&local()!==m.last)await upload(m.rev);await ranks();await scores()}
  catch(e){say('클라우드 저장 실패 · 이 기기에는 저장돼 있어요')}
  busy=false}
 
@@ -62,7 +62,18 @@ async function sync(){
 /* 랭킹: 내 전장별 최고 기록을 올리고, 전체 상위 50개를 받아옴 */
 function adoptRankId(){
  const r=rankStore(),id=uid.slice(0,8);if(r.id===id)return;
- for(const x of r.list)if(x.id===r.id)x.id=id;r.id=id;localStorage.setItem(RKEY,JSON.stringify(r))}
+ for(const x of r.list)if(x.id===r.id)x.id=id;
+ localStorage.setItem(SKEY,JSON.stringify(scoreRead().map(x=>x.id===r.id?{...x,id}:x)));r.id=id;localStorage.setItem(RKEY,JSON.stringify(r))}
+let sentScore='';
+async function scores(force){
+ const mine=myScores(load()).map(x=>({...x,user_id:uid,name:cleanName(x.name)})),key=JSON.stringify(mine);
+ if(!force&&key===sentScore)return;
+ if(mine.length){const{error}=await db.from('scores').upsert(mine,{onConflict:'user_id,board'});if(error)throw error}
+ const q=()=>db.from('scores').select('user_id,board,name,value,info,date');
+ const res=await Promise.all([...['lv','catch','size'].map(b=>q().eq('board',b).order('value',{ascending:false}).limit(30)),q().like('board','boss:%').order('value').limit(500)]);
+ for(const r of res)if(r.error)throw r.error;
+ scoreMerge(res.flatMap(r=>r.data).map(x=>({...x,id:x.user_id.slice(0,8)})));sentScore=key}
+
 async function ranks(force){
  const best={},s=load();
  for(const x of s?.board||[])if(!best[x.map]||best[x.map].wave<x.wave)best[x.map]={user_id:uid,map:x.map,name:cleanName(x.name),wave:x.wave,date:x.date};
@@ -77,7 +88,7 @@ async function start(session){
  uid=session.user.id;syncing=true;say('저장 데이터를 확인하는 중…');
  btn.textContent='로그아웃';btn.title=session.user.email||'';
  const free=setTimeout(()=>{syncing=false},8000);
- try{adoptRankId();await sync();if(ready)await ranks(true)}
+ try{adoptRankId();await sync();if(ready){await ranks(true);await scores(true)}}
  catch(e){say('클라우드에 연결하지 못했어요 · 이 기기에 저장돼요')}
  clearTimeout(free);syncing=false}
 

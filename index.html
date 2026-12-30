@@ -223,7 +223,7 @@ const ABIL={
  newton:{n:'뉴턴역학',disc:'sci',r:2,col:'#b98aff',tags:['역학'],m1:M('작용','slash',{range:32,arc:1.8,kb:160,mul:1.1}),z:M('관성','nova',{radius:64,mul:1.5,kb:420,coast:true}),x:cg('가속도',1.6,4,sh({speed:60,acc:420,g:'apple',pierce:true,mul:1.7,rad:10,kb:200})),c:M('탄성 충돌','shot',{speed:260,g:'●',count:3,spread:.7,pierce:true,mul:1.7,rad:11,kb:340,life:.7}),v:M('만유인력','meteor',{radius:90,mul:9,pull:true,g:'apple'}),f:M('운동량 도약','dash',{d:100,mul:1.6})},
  optics:{n:'광학',disc:'sci',r:2,col:'#7ff7ff',tags:['광학'],m1:M('광선','shot',{rad:10,home:true,speed:420,g:'|',pierce:true}),z:M('프리즘','shot',{speed:300,g:'◇',rad:10,count:7,spread:1.1,mul:.8,pierce:true}),x:cg('집광 렌즈',1.6,4,mt({radius:56,mul:2.2,g:'☼'})),c:ch('광선 절단',1.6,.08,sh({speed:600,g:'═',pierce:true,mul:.3,rad:13,home:true})),v:M('회절 격자','rain',{n:24,radius:120,mul:1.5,bolt:true,g:'|'}),f:M('굴절 이동','dash',{d:120,mul:1.6})},
  music:{n:'화성학',disc:'art',r:3,col:'#ffd35a',tags:['대위법'],m1:M('4박자','shot',{speed:240,g:'♪',beat:true}),z:ch('스타카토',3,.11,sh({speed:300,g:'♩',mul:.4,spread:.45})),x:cg('크레셴도',1.5,3,nv({radius:60,mul:1.6,g:'♫',kb:150,rings:4,buff:true})),c:M('쉼표','stop',{radius:110,dur:3}),v:M('교향곡','zone',{radius:120,dur:5,mul:1.1,g:'♫',staff:true,buff:true}),f:M('글리산도','dash',{d:110,mul:1.3})},
- maxwell:{n:'전자기학',disc:'sci',r:3,col:'#5ad8ff',tags:['광학','역학'],m1:M('방전','chain',{jumps:2,mul:.9}),z:ch('연속 방전',2.5,.12,M('','chain',{jumps:3,mul:.38})),x:cg('유도 전류',1.8,4,sh({speed:210,g:'◎',pierce:true,mul:1.8,rad:12})),c:M('전자기 펄스','nova',{shock:3,radius:110,mul:1.1,silence:3,g:'⌁'}),v:M('낙뢰 폭풍','rain',{shock:4,n:30,radius:130,mul:1.8,bolt:true,g:'⚡'}),f:M('플라즈마 도약','dash',{d:120,mul:1.8})},
+ maxwell:{n:'전자기학',disc:'sci',r:3,col:'#5ad8ff',tags:['광학','역학'],m1:M('방전','chain',{jumps:2,mul:.9}),z:ch('연속 방전',2.5,.12,M('','chain',{jumps:3,mul:.38})),x:cg('유도 전류',1.8,4,sh({speed:210,g:'◎',pierce:true,mul:1.8,rad:12})),c:M('전자기 펄스','nova',{shock:3,radius:110,mul:1.1,silence:3,g:'⌁'}),v:M('낙뢰 폭풍','rain',{shock:4,n:30,radius:130,mul:1.8,bolt:true,g:'ϟ'}),f:M('플라즈마 도약','dash',{d:120,mul:1.8})},
  relativity:{n:'상대성이론',disc:'sci',r:4,col:'#ff4f81',tags:['역학','해석'],m1:M('광속탄','shot',{speed:480,g:'c',pierce:true}),z:M('시간 지연','zone',{radius:64,dur:5,mul:.7,slow:true,g:'◷',near:true}),x:cg('E = mc²',1.8,5,mt({radius:74,mul:2.8,g:'E'})),c:M('고유 시간','stop',{radius:160,dur:4}),v:M('중력파','nova',{radius:150,mul:14,kb:300,rings:5,g:'≋'}),f:M('시공간 도약','dash',{d:150,mul:2})},
  astro:{n:'천문학',disc:'sci',r:3,col:'#8a9aff',tags:['광학','역학'],m1:M('별똥별','shot',{speed:300,g:'★'}),z:M('유성우','rain',{n:10,radius:80,mul:1,g:'★'}),x:cg('초신성',1.7,4,nv({radius:72,mul:1.9,g:'✦',kb:180,rings:3})),c:M('행성 정렬','shot',{speed:200,g:'●',count:5,spread:1,pierce:true,mul:1.3,rad:9,kb:120,life:.9}),v:M('블랙홀','zone',{radius:110,dur:5,mul:2,pull:true,hole:true,g:'·',near:true}),f:M('광년 도약','dash',{d:140,mul:1.7})}};
 /* 해금 순서: 능력의 평타(m1)는 가장 마지막. Z는 획득 즉시 사용 */
@@ -527,7 +527,7 @@ function face_(id){if(FACE[id])return FACE[id];const s=unit(id),o=SLOOK[id],c=ca
  R=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(x,y,w,h)},E=(x,y,rx,ry,k)=>{for(let j=-ry;j<=ry;j++){const w=Math.round(rx*Math.sqrt(1-(j/(ry+.5))**2));R(x-w,y+j,w*2,1,k)}};
  const bg=g.createRadialGradient(24,18,3,24,24,34);bg.addColorStop(0,shade(s.col,1.15));bg.addColorStop(1,shade(s.col,.2));g.fillStyle=bg;g.fillRect(0,0,48,48);
  g.globalAlpha=.3;g.fillStyle='#ffffff';g.font='9px monospace';
- ({euclid:'△○∥',pythagoras:'a²b²',davinci:'✎⚙φ',archimedes:'π◎∿',newton:'F=ma',gauss:'∑∫e',mozart:'♪♫♩',curie:'Ra☢',einstein:'mc²E',lavoisier:'O₂⚖G',nightingale:'✚♥◔',alhazen:'◇☀∠',smith:'£✋G'})[id].split('').forEach((ch,i)=>g.fillText(ch,[3,37,5,39][i%4],[11,13,31,33][i%4]));g.globalAlpha=1;
+ ({euclid:'△○∥',pythagoras:'a²b²',davinci:'✎⚙φ',archimedes:'π◎∿',newton:'F=ma',gauss:'∑∫e',mozart:'♪♫♩',curie:'Raα',einstein:'mc²E',lavoisier:'O₂⚖G',nightingale:'✚♥◔',alhazen:'◇☀∠',smith:'£$G'})[id].split('').forEach((ch,i)=>g.fillText(ch,[3,37,5,39][i%4],[11,13,31,33][i%4]));g.globalAlpha=1;
  /* 뒤 머리 */
  if(o.hs=='long'){E(24,22,15,17,hd);R(9,22,30,18,hd)}if(o.hs=='curl')for(const [x,y] of [[11,14],[37,14],[9,22],[39,22],[11,30],[37,30],[14,36],[34,36]])E(x,y,5,5,hd);
  if(o.hs=='wild')for(const [x,y,r] of [[10,14,6],[15,7,6],[24,5,6],[33,7,6],[38,14,6],[9,23,5],[39,23,5]]){E(x,y,r,r,hair);E(x-1,y-2,r-3,r-3,'#ffffff')}
@@ -726,7 +726,7 @@ function fisher(){const B=bait(),bag=S.bag||={},rod=S.rodMax??S.rod??0,sum=FISH.
  ...RODS.map((r,i)=>[`${r[0]} ${i<=rod?'(보유)':(S.catches||0)<RODNEED[i]?`🔒 ${S.catches||0}/${RODNEED[i]}마리`:`— ${r[1]}G 구매`}`,()=>{if((S.catches||0)<RODNEED[i])return;if(S.coin<r[1])return toast(`코인이 부족해 (${r[1]}G 필요)`);S.coin-=r[1];S.rod=S.rodMax=i;save();fisher()},i<=rod||(S.catches||0)<RODNEED[i]]),
  [`물고기 모두 팔기 (+${sum}G)`,()=>{S.coin+=sum;S.bag={};save();fisher()},!sum],
  ...Object.entries(BAITS).map(([k,v])=>[`${v[0]} 5개 (${v[1]*5}G)`,()=>{if(S.coin<v[1]*5)return toast('코인이 부족해');S.coin-=v[1]*5;B[k]+=5;save();fisher()}]),
- ['물고기 도감',()=>fishDex(fisher)]])}
+ ['물고기 도감',()=>fishDex(fisher)],['🏆 낚시 랭킹',fishRank]])}
 function fishing(){const B=bait(),rod=RODS[S.rod||0],none=!B.worm&&!B.gold;
  dlg('가설 낚시',none?'떡밥이 없어. 부둣가의 낚시꾼에게 사 오자.':'"!"가 뜨면 바로 챔질!'+specialLine(),Object.entries(BAITS).filter(([k])=>B[k]>0).map(([k,v])=>[`${v[0]} 던지기 (${B[k]}개)`,()=>{B[k]--;save();dlg('가설 낚시','…… 기다리는 중 ……',[]);
  setTimeout(()=>{if($('dlg').hidden)return;const t0=Date.now();dlg('! 입질 !','지금!',[['챔질!',()=>{if(Date.now()-t0>rod[3]){toast('놓쳤다…');return fishing()}
@@ -887,6 +887,7 @@ const NG_TIPS=['재증명 2페이즈의 빨간 줄은 가운데부터 터져. �
 const deathTip=()=>'TIP: '+pick(AR?.ng?[...TIPS,...NG_TIPS]:TIPS);
 function arenaFail(){if(AR.lab){const n=AR.floor;S.lock=null;enterZone('town');return dlg('기록',`연구실 ${n}번 방에서 쓰러졌다. 유물은 사라졌다.`)}if(AR.floor){const n=AR.floor;S.lock=null;enterZone('town');return dlg('기록',`끝없는 탑 ${n}층에서 쓰러졌다. 다음엔 1층부터. (최고 ${S.top||0})`)}const trial=AR.trial,back=AR.back,msg=penalty(trial?'trial':'arena');enterZone(back);dlg('기록',msg)}
 function arenaClear(){if(!AR)return;const{trial,back}=AR;AR.done=true;S.lock=null;
+ if(!trial&&!AR.lab&&AR.floor===undefined&&!AR.co&&!NET.guest&&!NET.others().length&&!S.nonelv)bossRecord(AR.boss,AR.t,AR.ng);
  later(1.6,()=>{P.down=0;if(P.hp<=0)P.hp=maxHp();if(trial){S.rank=trial;S.xp=Math.min(S.xp,need()-1);makePlayerSpr();enterZone('town');jingle();dlg('지도 교관 태오',`★ ${RANK[trial].n} 승급! ★\n${RANK[trial].open}\n${lvCap()==Infinity?'이제 레벨 상한이 없다!':`레벨 상한이 ${lvCap()}(으)로 올랐다.`}`);gainXp(0)}else{enterZone(back);dlg('기록','문제 해결! 격투장의 문이 열렸다.')}})}
 /* ===== 효과 ===== */
 const fx=(life,draw)=>FX.push({t:0,life,draw});
@@ -935,7 +936,7 @@ const crackFx=(x,y,r,c)=>{const G=fissures(x,y,r,1+Math.random()*1e9);
  fx(1.1,p=>{const t=p*1.1;C.save();for(const o of rocks){const k=Math.min(1,t/o.T),X=x+Math.cos(o.a)*o.q*k,Y=y+Math.sin(o.a)*o.q*.6*k,h=Math.sin(k*3.1416)*o.h;C.globalAlpha=p<.7?1:(1-p)/.3;C.save();C.translate(X,Y-h);C.rotate(o.rot*k);const z=o.s;
    for(const [col,dy,m] of [['#3a2c22',1,1],['#8a7a68',0,.85]]){C.fillStyle=col;C.beginPath();C.moveTo(-z*m,dy);C.lineTo(-z*.2*m,-z*m+dy);C.lineTo(z*m,-z*.3*m+dy);C.lineTo(z*.4*m,z*.8*m+dy);C.fill()}C.restore()}
   if(!S.low&&p<.6){C.fillStyle='#b8a68c';for(let i=0;i<9;i++){const a=i*.698,q=r*(.25+p*.9);C.globalAlpha=.28*(1-p/.6);C.beginPath();C.arc(x+Math.cos(a)*q,y+Math.sin(a)*q*.55-p*10,3+p*12,0,7);C.fill()}}C.restore()})};
-const SIGIL={history:'史年卷印',econ:'$%↗↘',law:'法§⚖章',philo:'?!∴φ',painting:'●◆▲■',dance:'♪✦✧❀',cinema:'▶■▤★',math:'+×π∞',sculpt:'◆▮◇▯',lit:'詩文글書',thermo:'▲✹△✦',newton:'Fma●',optics:'◇☼△✦',music:'♪♫♩♬',maxwell:'⚡⌁∮∇',relativity:'Emc²',astro:'★☾♄✦'};
+const SIGIL={history:'史年卷印',econ:'$%↗↘',law:'法§⚖章',philo:'?!∴φ',painting:'●◆▲■',dance:'♪✦✧❀',cinema:'▶■▤★',math:'+×π∞',sculpt:'◆▮◇▯',lit:'詩文글書',thermo:'▲✹△✦',newton:'Fma●',optics:'◇☼△✦',music:'♪♫♩♬',maxwell:'ϟ⌁∮∇',relativity:'Emc²',astro:'★☾♄✦'};
 function circleFx(o,r,c,glyphs,life=.7){fx(life,p=>{const x=o.x,y=o.y,k=Math.min(1,p*4),al=p<.7?1:(1-p)/.3,R=r*(.4+.6*k),t=time*3;glow(x,y-4,R*1.5,c,.45*al);
  C.save();C.translate(x,y+1);C.scale(1,.5);C.globalAlpha=al;C.strokeStyle=c;C.lineWidth=2;for(const q of [1,.74]){C.beginPath();C.arc(0,0,R*q,0,7);C.stroke()}
  C.lineWidth=1;for(const off of [0,3.1416]){C.beginPath();for(let i=0;i<=3;i++){const a=t*.5+off+i*2.094;i?C.lineTo(Math.cos(a)*R*.74,Math.sin(a)*R*.74):C.moveTo(Math.cos(a)*R*.74,Math.sin(a)*R*.74)}C.stroke()}C.restore();
@@ -1542,7 +1543,37 @@ function rankMerge(list){const r=rankStore(),best=new Map;
  const next=[...best.values()].sort((a,b)=>b.wave-a.wave).slice(0,50),changed=JSON.stringify(next)!=JSON.stringify(r.list);r.list=next;try{localStorage.setItem(RKEY,JSON.stringify(r))}catch(e){}return changed}
 /* 예전부터 있던 내 기록도 포함 */
 function rankList(){const id=rankStore().id;rankMerge((S.board||[]).map(x=>({...x,id})));return rankStore().list}
-const rankMsg=()=>({t:'rank',list:rankList()});
+/* ===== 낚시 · 레벨 · 보스 토벌 시간 랭킹 ===== */
+let TALK_ORAL;const SKEY='scholar-matrix-scores',isTime=b=>b.startsWith('boss:');
+const better=(b,x,y)=>isTime(b)?x<y:x>y;
+function scoreRead(){try{const l=JSON.parse(localStorage.getItem(SKEY));return Array.isArray(l)?l:[]}catch(e){return[]}}
+/* 사람+종목마다 최고 기록 하나, 종목별 상위 30개 */
+function scoreMerge(list){const best=new Map;
+ for(const x of [...scoreRead(),...(Array.isArray(list)?list:[])]){if(!x)continue;const b=String(x.board),value=Math.floor(+x.value);
+  if(!(/^(lv|catch|size|boss:\w{1,30})$/.test(b)&&value>=1&&value<1e9))continue;
+  const v={id:String(x.id).slice(0,10),name:cleanName(x.name),board:b,value,info:String(x.info||'').replace(/[<>&"']/g,'').slice(0,20),date:String(x.date).slice(0,14)},k=v.id+b,o=best.get(k);
+  if(!o||better(b,v.value,o.value))best.set(k,v)}
+ const n={},out=[...best.values()].sort((a,b)=>better(a.board,a.value,b.value)?-1:1).filter(v=>(n[v.board]=(n[v.board]||0)+1)<=30);
+ try{localStorage.setItem(SKEY,JSON.stringify(out))}catch(e){}return out}
+/* 세이브에서 내 기록 뽑기. 치트(nonelv) 세이브는 제외 */
+function myScores(s){if(!s||s.nonelv)return[];const date=new Date().toLocaleDateString('ko-KR'),out=[];
+ const add=(board,value,info='',d=date)=>{if(value>=1)out.push({name:s.name,board,value,info,date:d})};
+ add('lv',s.lv);add('catch',s.catches||0);
+ const big=Object.entries(s.fish||{}).sort((a,b)=>b[1]-a[1])[0];if(big)add('size',big[1],big[0]);
+ for(const [id,r] of Object.entries(s.bossBest||{}))add('boss:'+id,r.ms,r.ng?'재증명 '+r.ng:'',r.date);
+ return out}
+const scoreList=()=>{const id=rankStore().id;return scoreMerge(myScores(S).map(x=>({...x,id})))};
+const clock=ms=>`${Math.floor(ms/60000)}:${(ms%60000/1000).toFixed(2).padStart(5,'0')}`;
+function scoreText(board,fmt){const id=rankStore().id,l=scoreList().filter(x=>x.board==board).slice(0,10);
+ return l.length?l.map((r,i)=>`${i+1}. ${r.name}${r.id==id?' (나)':''} — ${fmt(r)}`).join('\n'):'아직 기록이 없다.'}
+function fishRank(){dlg('낚시 랭킹',`[가장 큰 물고기]\n${scoreText('size',r=>`${r.value}cm ${r.info}`)}\n\n[잡은 마릿수]\n${scoreText('catch',r=>r.value+'마리')}`,[['돌아가기',fisher]])}
+function lvRank(){dlg('레벨 랭킹',scoreText('lv',r=>'Lv.'+r.value),[['돌아가기',()=>TALK_ORAL()]])}
+function bossRank(id){if(!id)return dlg('보스 토벌 랭킹','혼자서 격투장 보스를 쓰러뜨린 시간만 기록된다.\n어느 보스를 볼까?',[...BOSSES.map(b=>[MOB[b][0],()=>bossRank(b)]),['돌아가기',()=>TALK_ORAL()]]);
+ dlg(MOB[id][0]+' 토벌 랭킹',scoreText('boss:'+id,r=>clock(r.value)+(r.info?` (${r.info})`:'')),[['다른 보스',()=>bossRank()]])}
+function bossRecord(id,sec,ng){const ms=Math.round(sec*1000),all=S.bossBest||={},old=all[id];if(!(ms>0))return;
+ const best=!old||ms<old.ms;if(best)all[id]={ms,ng:ng||0,date:new Date().toLocaleDateString('ko-KR')};
+ log(`${MOB[id][0]} 단독 토벌 ${clock(ms)}${best?' · 내 최고 기록!':''}`);scoreList();save()}
+const rankMsg=()=>({t:'rank',list:rankList(),s:scoreList()});
 function rankText(){const l=rankList(),id=rankStore().id;return l.length?l.slice(0,10).map((r,i)=>`${i+1}. ${r.name}${r.id==id?' (나)':''} — ${r.wave}웨이브 · ${r.map} · ${r.date}`).join('\n'):'아직 기록이 없다.'}
 /* ===== 채팅: 같이 플레이 중이면 어느 방에서나 ===== */
 const CHAT={bubble:{},lines:[],last:{}},chatOk=()=>NET.on,cleanChat=s=>String(s??'').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e]/g,'').trim().slice(0,40);
@@ -1563,7 +1594,7 @@ function drawBubbles(){const now=Date.now();if(!chatOk())return;const me=NET.hos
 setInterval(()=>{if(CHAT.lines.length)drawChat();if(!chatOk()&&$('chatbar')&&!$('chatbar').hidden)chatClose()},500);
 /* 방장이 받는 메시지 */
 function onGuest(c,m){const id=c.peer;
- if(m.t=='rank'){rankList();rankMerge(m.list);return NET.send(rankMsg())}
+ if(m.t=='rank'){rankList();rankMerge(m.list);scoreMerge(m.s);return NET.send(rankMsg())}
  if(m.t=='me'){const old=NET.friends[id];NET.friends[id]={...m.p,n:cleanName(m.p.n)};if(!old){toast(cleanName(m.p.n)+(NET.manual?' 참가!':' 등장!'));netBadge(Object.keys(NET.friends).length+1)}return}
  if(m.t=='fx'){NET.send(m,c);if(NET.friends[id]?.z==Z?.id)friendFx(m.f);return}
  if(m.t=='chat'){const s=cleanChat(m.s),f=NET.friends[id];if(!s||!f||!chatRate(id))return;NET.send({t:'chat',id,n:f.n,s},c);return chatShow(id,f.n,s)}
@@ -1572,7 +1603,7 @@ function onGuest(c,m){const id=c.peer;
  if(m.t=='hit'){e.hp-=m.d;e.flash=.1;e.aggro=true;if(m.burn){e.burn=m.burn;e.bd=m.bd}if(m.frz)freezeE(e,m.frz);if(m.psn)poisonE(e,m.psn,m.pd);if(m.zap)shockE(e,m.zap,m.zd);if(m.bld)bleedE(e,m.bld,m.bdd);if(m.vul)e.vul=Math.max(e.vul||0,m.vul);if(m.sil)e.sil=m.sil;if(m.unsil)e.sil=0;if(m.slow)e.slow=.6;if(m.coast&&!e.boss)e.coast=1.6;e.kx+=m.kx;e.ky+=m.ky;if(e.hp<=0)kill(e,lastSrc)}}
 /* 참가자가 받는 메시지 */
 function onHost(m){if(m.t=='chat'){const s=cleanChat(m.s);if(s)chatShow(String(m.id),cleanName(m.n),s);return}
- if(m.t=='rank'){rankList();rankMerge(m.list);if(m.ask)NET.send(rankMsg());return}
+ if(m.t=='rank'){rankList();rankMerge(m.list);scoreMerge(m.s);if(m.ask)NET.send(rankMsg());return}
  if(mode!='play')return;
  if(m.t=='snap'){
   if(Z.id!=m.z||(AR?AR.boss:null)!=m.boss){$('dlg').hidden=true;$('veil').hidden=true;AR=m.boss?{boss:m.boss,back:'town',phase:0,left:0}:null;enterZone(m.z)}
@@ -1638,7 +1669,7 @@ function netMenu(){if(mode!='play')return;
  w.onmessage=()=>{const now=performance.now(),dt=Math.min(.05,(now-prev)/1000);prev=now;if(mode=='play'&&NET.host){update(dt);NET.tick(.07);FX=[]}}})}
 
 function update(dt){
- if(AR&&!AR.done){const n=NET.others().length;
+ if(AR&&!AR.done){const n=NET.others().length;AR.t=(AR.t||0)+dt;if(n||NET.guest)AR.co=true;/* 토벌 시간 · 함께 싸웠는지 */
   if(!NET.guest)for(const e of E)if(e.boss&&!e.dead&&n>(e.pn||0)){const k=(1+.8*n)/(1+.8*(e.pn||0));e.hp*=k;e.max*=k;e.pn=n}
   if(AR.out){P.hp=0;if(!NET.others().some(f=>f.hp>0)&&(AR.wait=(AR.wait||0)+dt)>1.5){AR.out=false;P.down=0;P.hp=maxHp();return arenaFail()}}}
  if(AR&&AR.floor&&!paused()&&!alive().length){AR.lab?relic():nextFloor()}
@@ -1885,7 +1916,7 @@ const WHO={abil:'뽑기상 루루',sch:'기록관 아라'};
 function pull(kind,n){const cost=PRICE[kind]*n;if(S.coin<cost)return;S.coin-=cost;const list=Array.from({length:n},()=>rollOne(kind));hudKey='';ui();save();
  gacha(list,()=>{const best=Math.max(...list.map(g=>g.r));ringFx(P.x,P.y,60,RC[best],.8);gachaMenu(kind,list.map(g=>`[${RN[g.r]}] ${g.n} (${g.sub})`).join('\n'))})}
 function gachaMenu(kind,extra){const p=PRICE[kind];dlg(WHO[kind],extra||`${kind=='abil'?'학문 능력':'학자 초빙'} — 코인으로만 뽑을 수 있어.\n${oddsTxt()}${boost('luck')?'\n✨ 행운 2배 적용 중: Rare 이상 확률 2배':''}\n중복: ${kind=='abil'?'돌파(+8% 피해, 5회) → 이후 파란 수정':'해당 학자 LV +1 (피해 증가) → 최대 LV면 파란 수정'}`,
- [[`1회 뽑기 (${p}G)`,()=>pull(kind,1),S.coin<p],[`10연차 (${p*10}G)`,()=>pull(kind,10),S.coin<p*10],...(kind=='abil'?[['🔮 신화 능력 소문',()=>dlg(WHO[kind],'신화는 뽑는다고 끝이 아니야. 자격을 증명해야 깨어나.\n\n'+abHint())]]:[])])}
+ [[`1회 뽑기 (${p}G)`,()=>pull(kind,1),S.coin<p],[`10연차 (${p*10}G)`,()=>pull(kind,10),S.coin<p*10],...(kind=='abil'?[['신화 능력 소문',()=>dlg(WHO[kind],'신화는 뽑는다고 끝이 아니야. 자격을 증명해야 깨어나.\n\n'+abHint())]]:[])])}
 
 function travel(){dlg('항해사 마루','어느 섬으로 갈까? 학위가 없으면 배를 못 띄워.',['town','plain','desert','fort','verse','snow','lava','maze','ruin','babel'].filter(z=>z!=S.zone).map(z=>{const Zn=ZONE[z],lock=!freePass()&&(S.lv<Zn.lv-2||S.rank<Zn.rank||S.tut<1);return[`${Zn.n}  (Lv.${Zn.lv}+${Zn.rank?' · '+RANK[Zn.rank].n:''})${lock?' 🔒':''}`,()=>enterZone(z,z=='town'?[TX(19)*T,TY(26)*T]:null),lock]}))}
 const needTut=who=>{if(S.tut<TUT_END){dlg(who,'튜토리얼을 먼저 마치고 오렴. 화살표를 따라가면 돼.');return true}};
@@ -1914,7 +1945,7 @@ const reqOk=id=>!MYTH_REQ[id]||MYTH_REQ[id][1]();
 /* 신화 능력: 뽑아도 퀘스트를 깨야 장착 가능 (전체 해금 코드는 예외) */
 const MYTH_AB={relativity:['삼체 문제 재증명 5단계',()=>(S.ng?.threebody||0)>=5,'셋이 서로를 끌어당기는 문제. 끝까지 다시 증명한 자에게 시간이 휜다.','사막 섬의 세 천체. 재증명을 마지막 단계까지.'],quantum:['페르마의 마지막 정리 재증명 5단계',()=>(S.ng?.fermat||0)>=5,'여백이 좁아 적지 못한 증명. 몇 번이고 다시 써야 상태가 정해진다.','성채의 낡은 책. 재증명을 마지막 단계까지.'],astro:['열죽음 처치',()=>(S.seen.heatdeath||0)>0,'뜨거운 화산 끝, 모든 것이 식는 순간을 넘으면 별이 보인다.','화산의 끝에서 타오르는 마지막 열. 한 번만 넘으면 된다.'],philo:['불완전성 정리 처치',()=>(S.seen.godel||0)>0,'숲 깊은 곳, 스스로를 증명할 수 없는 것을 쓰러뜨려라.','숲의 초록색 책. 한 번만 쓰러뜨리면 된다.']};
 /* 신화 능력을 뽑은 뒤에는 단서를 한 줄 더 */
-const abClue=id=>MYTH_AB[id][2]+(S.abil[id]!=null?' 📍 '+MYTH_AB[id][3]:'');
+const abClue=id=>MYTH_AB[id][2]+(S.abil[id]!=null?' '+MYTH_AB[id][3]:'');
 const abHint=()=>Object.entries(MYTH_AB).map(([id,m])=>`✦ ${ABIL[id].n} ${abOk(id)?'— 해제됨':'— "'+abClue(id)+'"'}`).join('\n');
 const abOk=id=>!MYTH_AB[id]||Object.keys(S.used||{}).some(c=>CODES[c]?.all)||MYTH_AB[id][1]();
 /* 보스를 깬 직후: 새로 풀린 능력 알림 */
@@ -1994,7 +2025,7 @@ const TALK={
  smith(){if(needTut('대장장이 강철'))return;dlg('대장장이 강철','좋은 문제엔 좋은 연장이지.',[['무기 제작 (융합)',fuse],['무기 강화 (전용 재료)',enhance],['무기 기술 해금',()=>train('w')]])},
  job:jobTalk,sail:travel,back:travel,
  door(){enterZone('academy')},exit(){enterZone('town',[TX(20)*T+8,TY(8)*T])},
- oral(){dlg('학과장 윤',`태그 세트 (2개 이상)\n${Object.entries(SYN).map(([k,v])=>`#${k}: ${v.d}`).join('\n')}\n\n현재 보유: ${Object.entries(myTags()).map(([k,n])=>`#${k}×${n}`).join(' ')||'없음'}\n열람실은 학사, 실험실은 석사부터.`)},
+ oral(){TALK_ORAL=()=>this.oral();dlg('학과장 윤',`태그 세트 (2개 이상)\n${Object.entries(SYN).map(([k,v])=>`#${k}: ${v.d}`).join('\n')}\n\n현재 보유: ${Object.entries(myTags()).map(([k,n])=>`#${k}×${n}`).join(' ')||'없음'}\n열람실은 학사, 실험실은 석사부터.`,[['🏆 레벨 랭킹',lvRank],['🏆 보스 토벌 랭킹',()=>bossRank()]])},
  reading(){openWin('dex')},
  labman(){dlg('실험실 조교','상급 연구와 강화 재료 합성을 맡고 있어요.',[['상급 연구 트리',()=>research(true)],...['st_sword','st_gun','st_bow'].map(k=>{const c=[['coin',600],['td0',1]];return[`${ITEM[k][0]} ×3 합성`,()=>{if(!can(c))return;pay(c);addIt(k,3);toast(ITEM[k][0]+' +3');TALK.labman()},!can(c),c]})])},
  arena(){const b=near.boss,m=MOB[b],wait=freePass()?0:coolLeft('arena'),ok=freePass()||S.hunted[b]||S.q.i&&S.q.i.mob==b;
@@ -2012,7 +2043,7 @@ function closeWin(){$('veil').hidden=true;ui();save()}
 const byR=(ids,T)=>[...ids].sort((a,b)=>T[a].r-T[b].r),entR=T=>Object.entries(T).sort((a,b)=>a[1].r-b[1].r);
 function invHTML(){const card=(type,id)=>{const d=(type=='w'?WEAP:ABIL)[id],m=(type=='w'?S.weapons:S.abil)[id],eq=(type=='w'?S.weapon:S.ability)==id,keys=['m1',...ORD[type].filter(k=>k!='m1')].filter(k=>d[k]);
   return`<div class="card" style="--c:${RC[d.r]}"><div class="art">${gico(type,id,48)}</div>${rtag(d.r)} <span class="dim">${type=='w'?FAM[d.f].n:DISC[d.disc]}</span><br><b>${d.n}${type=='w'&&S.enh[id]?' +'+S.enh[id]:''}${type=='a'&&S.br[id]?' ◆'+S.br[id]:''}</b><div class="dim">${d.tags.map(t=>'#'+t).join(' ')}<br>숙련 ${m}/${CAP[d.r]}${type=='w'?` · 공격 ${d.atk}<br>${FAM[d.f].d}`:''}</div><div class="dim">${keys.map(k=>`${k=='m1'?'평타':k.toUpperCase()} ${isOpen(type,id,k)?d[k].n:'🔒 '+(()=>{const i=ORD[type].indexOf(k);return skillCost(type,id,i).map(([c,n])=>ico(c,14)+n).join(' ')})()}`).join('<br>')}</div>${type=='a'&&!abOk(id)?`<div style="color:#ff4f81">🔒 힌트: ${abClue(id)}</div>`:''}<button data-eq="${type}:${id}" ${eq||type=='a'&&!abOk(id)?'disabled':''}>${eq?'장착 중':type=='a'&&!abOk(id)?'봉인됨':'장착'}</button></div>`};
- return tab=='abil'?`<h4>✦ 학문 능력 (2번)</h4><div class="grid">${Object.keys(S.abil).map(id=>card('a',id)).join('')||'<span class="dim">능력이 없습니다. 광장의 뽑기상 루루를 찾아가세요.</span>'}</div><h4>🔮 신화 능력의 소문</h4><p class="dim" style="white-space:pre-line">${abHint()}</p>`
+ return tab=='abil'?`<h4>✦ 학문 능력 (2번)</h4><div class="grid">${Object.keys(S.abil).map(id=>card('a',id)).join('')||'<span class="dim">능력이 없습니다. 광장의 뽑기상 루루를 찾아가세요.</span>'}</div><h4>신화 능력의 소문</h4><p class="dim" style="white-space:pre-line">${abHint()}</p>`
  :`<h4>✦ 무기 (1번)</h4><div class="grid">${byR(Object.keys(S.weapons),WEAP).map(id=>card('w',id)).join('')}</div>`}
 function itemHTML(){const list=['coin','cry',...Object.keys(ITEM).filter(k=>k!='coin'&&k!='cry'&&have(k))],n=k=>k=='coin'?S.coin:k=='cry'?S.cry:have(k);
  return`<div class="slots">${list.map(k=>`<button class="slot ${sel==k?'on':''}" data-item="${k}" aria-label="${ITEM[k][0]}">${ico(k,32)}<b>${n(k)}</b></button>`).join('')}</div><p>${sel?`${ico(sel,24)} <b>${ITEM[sel][0]}</b> ×${n(sel)}<br><span class="dim">${ITEM[sel][1]}</span>`:'<span class="dim">칸을 누르면 용도를 볼 수 있습니다.</span>'}</p><p class="dim">🪙 코인 = 소모 자원(뽑기·제작·해금·스탯 초기화)<br>🔷 파란 수정 = 비대칭 투자(영구 연구·승급 시험)</p>`}
@@ -2135,7 +2166,7 @@ function tdMenu(){if(S.tut<6)return dlg('방어 사령관','아직은 훈련부�
  if(!S.squad.some(k=>S.sch[k]&&!SUP[k]))return dlg('방어 사령관','편성된 학자가 없어.',[['학자 편성',()=>openWin('sch')]]);
  const wait=coolLeft('td');
  dlg('방어 사령관',`어느 전장을 지키겠나? (배치 상한 ${deployCap()} · ${FINAL}웨이브)${wait?`\n재정비 중: ${wait}초`:''}`,[...MAPS.map((m,i)=>{const lock=i>0&&!S.cleared[i-1]&&!freePass();return[`${i+1}. ${m.n} — 보스: ${MOB[m.boss][0]}${S.cleared[i]?' ✔':''}${lock?' 🔒':''}`,()=>startTD(i),lock||wait>0]}),
-  ['♾ 무한 모드',()=>dlg('방어 사령관','5웨이브마다 변이 규칙이 쌓인다.',MAPS.map((m,i)=>[m.n,()=>startTD(i,{endless:true}),!S.cleared[i]&&!freePass()])),!S.cleared[0]&&!freePass()||wait>0],
+  ['무한 모드',()=>dlg('방어 사령관','5웨이브마다 변이 규칙이 쌓인다.',MAPS.map((m,i)=>[m.n,()=>startTD(i,{endless:true}),!S.cleared[i]&&!freePass()])),!S.cleared[0]&&!freePass()||wait>0],
   ['🏆 랭킹',()=>dlg('무한 모드 랭킹 (이 사이트에서 만난 사람)',rankText())]])}
 function startTD(i,o={}){stopHold();const m=MAPS[i];mode='td';app.classList.add('td');ACT=[];FX=[];TM=[];SH=[];E=[];$('hud').hidden=true;$('tdhud').hidden=false;$('dlg').hidden=true;$('veil').hidden=true;$('combo').hidden=true;
  const squad=o.practice?['euclid']:byR(S.squad.filter(owns).slice(0,deployCap()),SCH);
@@ -3007,7 +3038,7 @@ const spot0=TALK.spot;TALK.spot=()=>{if(near?.face)[P.dir,P.flip]=near.face;spot
 /* ----- 학자 동행 ----- */
 const compId=()=>S.comp&&S.squad.includes(S.comp)&&S.sch[S.comp]&&!(AR&&AR.trial)&&Z&&Z.id!='pvp'&&!Z.id.startsWith('train')?S.comp:null;
 const comp={x:0,y:0,dir:'down',flip:1,moving:false,cd:3,atk:0,z:null,id:null},FOL={};
-const CSAY={euclid:'+',pythagoras:'△',davinci:'✈',archimedes:'☀',newton:'●',gauss:'Σ',mozart:'♪',curie:'☢',einstein:'E=mc²',alhazen:'◇',lavoisier:'G',nightingale:'✚',smith:'£'};
+const CSAY={euclid:'+',pythagoras:'△',davinci:'✈',archimedes:'☀',newton:'●',gauss:'Σ',mozart:'♪',curie:'α',einstein:'E=mc²',alhazen:'◇',lavoisier:'G',nightingale:'✚',smith:'£'};
 function follow(o,p,dt){let bx=p.x-(p.dir=='side'?p.flip*22:20),by=p.y+(p.dir=='down'?-6:p.dir=='up'?12:2);if(blocked(bx,by)){bx=p.x;by=p.y-1}const d=Math.hypot(bx-o.x,by-o.y);
  if(d>110){o.x=bx;o.y=by}else if(d>3){const k=Math.min(1,dt*5),dx=(bx-o.x)*k,dy=(by-o.y)*k;o.x+=dx;o.y+=dy;if(d>6){if(Math.abs(dx)>Math.abs(dy)){o.dir='side';o.flip=dx<0?-1:1}else o.dir=dy<0?'up':'down'}}o.moving=d>6}
 function drawComp(o,id){const sp=ssp(id);shadow(o.x,o.y,6);sprite(sp[o.dir][o.moving?(time*6|0)%2:o.atk>time?1:0],o.x,o.y+(o.atk>time?-3:Math.sin(time*3)*.8),o.dir=='side'?o.flip:1)}
@@ -3351,34 +3382,4 @@ const dmR=damagePlayer;damagePlayer=(d,from)=>{if(!mirror||P.inv>0||P.hp<=0||com
 const rnM=render;render=()=>{rnM();if(!mirror||compId()!='alhazen')return;C.save();C.strokeStyle='#7de8ff';C.globalAlpha=.6;C.lineWidth=2;C.beginPath();C.ellipse(P.x-cam.x,P.y-cam.y-7,13,16,0,0,7);C.stroke();C.restore()};
 </script>
 </html>
-<script>
-/* ===== 임시 백업: 세이브를 파일로 내보내기·불러오기 (파이어베이스 이전 전까지) ===== */
-function exportSave(){
- if(mode!='title')save();
- const raw=localStorage.getItem(KEY);if(!raw)return alert('저장된 데이터가 없어요.');
- const data={game:KEY,at:new Date().toISOString(),save:JSON.parse(raw),rank:JSON.parse(localStorage.getItem(RKEY)||'null')};
- const a=document.createElement('a'),d=new Date(),p=n=>String(n).padStart(2,'0');
- a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
- a.download=`qed-save-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;
- document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-function importSave(){
- const f=document.createElement('input');f.type='file';f.accept='.json,application/json';
- f.onchange=async()=>{try{
-   const data=JSON.parse(await f.files[0].text(),(k,v)=>typeof v=='string'?v.replace(/[<>]/g,''):v);
-   if(data.game!==KEY||!data.save?.pts)throw 0;
-   if(!confirm(`${data.save.name} · Lv.${data.save.lv} 세이브를 불러올까요?\n지금 이 브라우저의 저장 데이터는 덮어써집니다.`))return;
-   localStorage.setItem(KEY,JSON.stringify(data.save));
-   if(data.rank)localStorage.setItem(RKEY,JSON.stringify(data.rank));
-   save=()=>{};/* 새로고침 전에 자동 저장이 덮어쓰지 않게 */
-   location.reload()
-  }catch(e){alert('불러올 수 없는 파일이에요.')}};
- f.click()}
-{const mk=(text,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=e=>{e.stopPropagation();fn()};return b};
- /* 타이틀 화면 */
- const box=document.createElement('div');box.style.cssText='display:flex;gap:6px;justify-content:center';
- box.append(mk('백업 저장',exportSave),mk('백업 불러오기',importSave));$('bCont').parentElement.after(box);
- /* 메뉴 → 설정 */
- new MutationObserver(()=>{const t=document.querySelector('#body [data-act=title]');if(!t||$('body').querySelector('.bkup'))return;
-  const row=document.createElement('p');row.className='bkup';row.append(mk('백업 파일 저장',exportSave),' ',mk('백업 불러오기',importSave));t.parentElement.after(row)}).observe($('body'),{subtree:true,childList:true})}
-</script>
 <script src="cloud.js"></script>
