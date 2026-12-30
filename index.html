@@ -165,6 +165,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp
      repeat:true  여러 번 사용 가능 (없으면 세이브당 1번)
    ===================================================================== */
 const CODES={
+ nonelv:{nonelv:true,repeat:true}, /* 레벨 1 고정 · 경험치 없음 (여러 번 입력 가능) */
  stopsilver:{all:true,repeat:true},
  hello:{xp:10,coin:300},
  update:{luck:5},
@@ -349,9 +350,9 @@ function migrate(d){const s=Object.assign(fresh(),d);
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return d&&d.pts?migrate(d):null}catch(e){return null}}
 
 const have=k=>S.it[k]||0,addIt=(k,n)=>{S.it[k]=have(k)+n};
-const jb=k=>S.job&&JOB[S.job][k]||0;
+const jb=k=>Z?.id!='pvp'&&S.job&&JOB[S.job][k]||0;
 const RB=[0,3,6,11,18],bonus=()=>RB[S.rank],STN={str:'근력',vit:'체력',int:'학문',agi:'민첩'},tot=k=>S.pts[k]+bonus();
-const meal=k=>S.meal&&S.meal.until>Date.now()&&S.meal.fx[k]||0;
+const meal=k=>Z?.id!='pvp'&&S.meal&&S.meal.until>Date.now()&&S.meal.fx[k]||0;
 const baseHp=()=>Math.round((100+tot('vit')*11)*(1+meal('hp'))),maxHp=()=>Z?.id=='pvp'?Math.max(baseHp(),...NET.others().map(f=>+f.bh||0)):baseHp(),need=()=>Math.round((100+S.lv*80+S.lv*S.lv*6)*(1+Math.max(0,S.lv-80)*.06)),freePt=()=>S.lv*3-Object.values(S.pts).reduce((a,b)=>a+b,0);
 const lvCap=()=>S.rank<RANK.length-1?RANK[S.rank].cap:Infinity,deployCap=()=>4+S.rank;
 const resLv=k=>S.res[k]||0;
@@ -359,12 +360,12 @@ const resLv=k=>S.res[k]||0;
 function tagCount(lists){const c={};for(const l of lists)for(const t of l||[])c[t]=(c[t]||0)+1;return c}
 const myTags=()=>tagCount([WEAP[S.weapon].tags,S.ability?ABIL[S.ability].tags:[],S.job?JOB[S.job].tags:[]]);
 const synOn=()=>Object.entries(myTags()).filter(([,n])=>n>=2).map(([t])=>t);
-const syn=k=>synOn().reduce((a,t)=>a+(SYN[t][k]||0),0);
+const syn=k=>(Z?.id=='pvp'?[]:synOn()).reduce((a,t)=>a+(SYN[t][k]||0),0);
 function power(src){if(src=='a'&&S.ability){const a=ABIL[S.ability];return(9+tot('int')*1.2+S.abil[S.ability]*.15)*RMUL[a.r]*(1+(S.br[S.ability]||0)*.08)*(1+jb('abil'))}
  const w=WEAP[S.weapon];return(9+tot('str')*1.4+w.atk*1.7+(S.weapons[S.weapon]||0)*.2)*(1+(S.enh[S.weapon]||0)*.12)*(1+jb('weap')+(w.f=='sword'?jb('sword'):jb('ranged')))}
 
 /* 기술 해금 */
-const opened=(t,id)=>S.un[t+id]||0,isOpen=(t,id,k)=>(t=='w'&&k=='m1')||(ORD[t].indexOf(k)>=0&&((Z?.id=='train'&&$('veil').hidden)||ORD[t].indexOf(k)<opened(t,id))),trainer={w:'대장장이 강철',a:'한 교수'};
+const opened=(t,id)=>S.un[t+id]||0,isOpen=(t,id,k)=>(t=='w'&&k=='m1')||(ORD[t].indexOf(k)>=0&&(Z?.id=='pvp'||(Z?.id=='train'&&$('veil').hidden)||ORD[t].indexOf(k)<opened(t,id))),trainer={w:'대장장이 강철',a:'한 교수'};
 
 /* ===== 소리 · 로그 · 토스트 ===== */
 let AC;function beep(f,d=.06,type='square',v=.03){if(S.mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
@@ -1285,7 +1286,7 @@ function drops(mob){const boss=isBoss(mob);if(boss||Math.random()<.45*(boost('lu
  if(boss||Math.random()<.12){const k=boss?pick(['st_sword','st_gun','st_bow']):STONE[mob],n=boss?3:1;addIt(k,n);fl('+'+ITEM[k][0],P.x,P.y-40,ITEM[k][2])}}
 function prog(k,n,label){const q=S.q[k],def=(k=='r'?RQ:EQ)[q.id];if(q.p>=def.goal)return;q.p=Math.min(def.goal,q.p+n);if(label)fl(label+' +1',P.x,P.y-26,'#fff');if(q.p>=def.goal){toast('퀘스트 목표 달성! NPC에게 보고하세요');jingle()}ui()}
 /* 승급하지 않으면 레벨 상한에서 성장이 멈춤 */
-function gainXp(n){S.xp+=Math.round(n*(1+jb('xp'))*(1+meal('xp'))*(boost('xp')?2:1));let up=false;while(S.xp>=need()&&S.lv<lvCap()){S.xp-=need();S.lv++;up=true}
+function gainXp(n){if(S.nonelv){ui();return}S.xp+=Math.round(n*(1+jb('xp'))*(1+meal('xp'))*(boost('xp')?2:1));let up=false;while(S.xp>=need()&&S.lv<lvCap()){S.xp-=need();S.lv++;up=true}
  if(S.lv>=lvCap()&&S.xp>=need()-1){S.xp=need()-1;if(!S.capMsg||S.capMsg!=S.lv){S.capMsg=S.lv;log(`[SYS] Lv.${S.lv} 상한 — 지도 교관에게 승급 시험을 신청하세요`)}}
  if(up){P.hp=maxHp();toast(`LEVEL UP!  Lv.${S.lv}  (스탯 포인트 +3)`);jingle();ringFx(P.x,P.y,50,'#3dff94',.7)}ui()}
 function addMast(src,n){const map=src=='a'?S.abil:S.weapons,id=src=='a'?S.ability:S.weapon,def=(src=='a'?ABIL:WEAP)[id];map[id]=Math.min(CAP[def.r],(map[id]||0)+n)}
@@ -1335,7 +1336,8 @@ function cast(mv,color,pow,opt={}){mv={...mv};const s=opt.s||'w';lastSrc=s;if(mv
  case'stop':ringFx(P.x,P.y,mv.radius,'#fff',.6);rayFx(P.x,P.y-7,mv.radius,'#cfe8ff',.6,12);circleFx({x:P.x,y:P.y},mv.radius*.8,'#ffffff','ⅠⅣⅦⅩ',1);around(P.x,P.y,mv.radius,e=>{e.stop=e.boss?mv.dur*.3:mv.dur;NET.guest&&NET.send({t:'stop',u:e.uid,s:e.stop});e.wind=0;fl('정지',e.x,e.y-20,'#fff')});beep(150,.4,'sine',.06);break;
  }}
 
-const cdOf=(s,k)=>{let v=s=='w'&&k=='m1'&&WEAP[S.weapon].f=='gun'?GUNCD:CD[s][k];return v*(1-syn('cdr')-jb('cdr'))*(s=='a'&&k!='m1'?1-noise*.07:1)};
+const PVP_ULT=30;
+const cdOf=(s,k)=>{if(Z?.id=='pvp'&&s=='a'&&k=='v')return PVP_ULT;let v=s=='w'&&k=='m1'&&WEAP[S.weapon].f=='gun'?GUNCD:CD[s][k];return v*(1-syn('cdr')-jb('cdr'))*(s=='a'&&k!='m1'?1-noise*.07:1)};
 /* 능력을 들었고 F스킬이 해금돼 있으면 대시 자리가 F스킬이 됨 */
 const fSkill=()=>src()=='a'&&!(P.sil>0)&&!!ABIL[S.ability].f&&isOpen('a',S.ability,'f');
 function reloadStart(){gun.reload=gun.at=1.7;reloadArt(S.weapon);beep(200,.08)}
@@ -1579,9 +1581,9 @@ async function joinRoom(code){code=code.toUpperCase().replace(/[^A-Z0-9]/g,'');i
 function netBadge(n){if(!$('party')&&!NET.on)return;let el=$('party');if(!el){el=document.createElement('div');el.id='party';el.className='abs';el.style.cssText='left:50%;top:6px;transform:translateX(-50%);color:var(--warn);pointer-events:none;white-space:nowrap;text-shadow:1px 1px #000;z-index:5';$('hud').appendChild(el)}
  el.textContent=NET.on?NET.manual?`👥 방 ${NET.code}${n?` · ${n}명`:''}`:`👥 이 지역 ${n||1}명`:''}
 function netMenu(){if(mode!='play')return;
- if(NET.manual&&NET.on)return dlg('같이하기',`방 코드: ${NET.code}\n${NET.host?'내가 방장이에요. 내가 이동하면 친구도 따라와요. 화면을 켜 두세요.':'방장을 따라다니는 중이에요.'}`,[['파티 나가기',()=>NET.leave()]]);
+ if(NET.manual&&NET.on)return dlg('같이하기',`방 코드: ${NET.code}\n${NET.host?'내가 방장이에요. 내가 이동하면 친구도 따라와요. 화면을 켜 두세요.':'방장을 따라다니는 중이에요.'}`,[['결투 신청 / 받은 요청',duelMenu],['프로필 보기',profileList],['파티 나가기',()=>NET.leave()]]);
  dlg('같이하기',S.solo?'지금은 혼자 하기 상태예요.':'같은 지역에 있는 사람은 자동으로 만나요.\n친구와 만나려면 같은 지역으로 가면 돼요.\n\n우리끼리만 하려면 비밀방을 쓰세요.',
-  [[S.solo?'다른 사람과 만나기 켜기':'혼자 하기 (다른 사람 안 보기)',()=>{S.solo=!S.solo;if(S.solo){NET.leave(true);if(Z&&!AR)enterZone(Z.id,[P.x,P.y])}}],['비밀방 만들기',hostRoom],['코드로 참가',()=>joinRoom($('roomCode').value)]],'<input id="roomCode" maxlength="5" placeholder="비밀방 코드 5글자" autocomplete="off" aria-label="방 코드">')}
+  [['결투 신청 / 받은 요청',duelMenu],['프로필 보기',profileList],[S.solo?'다른 사람과 만나기 켜기':'혼자 하기 (다른 사람 안 보기)',()=>{S.solo=!S.solo;if(S.solo){NET.leave(true);if(Z&&!AR)enterZone(Z.id,[P.x,P.y])}}],['비밀방 만들기',hostRoom],['코드로 참가',()=>joinRoom($('roomCode').value)]],'<input id="roomCode" maxlength="5" placeholder="비밀방 코드 5글자" autocomplete="off" aria-label="방 코드">')}
 /* 방장이 다른 앱/탭을 잠깐 봐도 게임이 멈추지 않게 */
 {let w,prev=0;document.addEventListener('visibilitychange',()=>{if(w){w.terminate();w=null}if(!document.hidden){return}if(!NET.manual)return NET.sync();if(!NET.host)return;
  w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'])));prev=performance.now();
@@ -1599,7 +1601,7 @@ function update(dt){
  if(busy||P.down>0)ix=iy=0;
  const mag=Math.hypot(ix,iy),moving=mag>.2;
  if(moving){ix/=Math.max(1,mag);iy/=Math.max(1,mag);P.dx=ix;P.dy=iy;if(!swing)face(Math.atan2(iy,ix));P.anim+=dt*8}else P.anim=0;
- const sp=(72+Math.min(30,tot('agi')*.4))*(1+jb('spd'))*(1+meal('spd'))*(holding||bowT>0?.55:1)*(P.slow>0?.5:1);
+ const sp=(72+Math.min(30,(Z.id=='pvp'?0:tot('agi'))*.4))*(1+jb('spd'))*(1+meal('spd'))*(holding||bowT>0?.55:1)*(P.slow>0?.5:1);
  if(P.dashT>0){P.dashT-=dt;move(P,P.dx*330*dt,P.dy*330*dt);const x=P.x,y=P.y;fx(.2,p=>{C.globalAlpha=.4*(1-p);C.fillStyle='#3dff94';C.fillRect(x-4,y-13,8,13);C.globalAlpha=1})}else if(moving)move(P,ix*sp*dt,iy*sp*dt);
  P.inv-=dt;P.slow-=dt;P.sil-=dt;buffT-=dt;parryT-=dt;for(const k in cds)cds[k]-=dt;guard.t-=dt;if(swing&&(swing.t-=dt)<=0)swing=null;shake=Math.max(0,shake-dt);
  if(combo.n){if((combo.t-=dt)<=0){combo.n=Math.floor(combo.n/2);combo.tier=Math.min(combo.tier,combo.n>=25?2:combo.n>=10?1:0);combo.t=combo.max=1;if(combo.n<2){combo.n=0;combo.last=null}}drawCombo()}
@@ -1979,6 +1981,7 @@ const freePass=()=>Object.keys(S.used||{}).some(c=>CODES[c]?.all);
 function redeem(raw){const code=String(raw).trim().toLowerCase(),r=Object.hasOwn(CODES,code)&&CODES[code];
  if(!r)return'없는 코드예요.';
  S.used||={};S.buff||={};if(!r.repeat&&S.used[code])return'이미 사용한 코드예요.';
+ if(r.nonelv){S.nonelv=true;S.lv=1;S.xp=0;S.pts={str:0,vit:0,int:0,agi:0};P.hp=Math.min(P.hp,maxHp());hudKey='';ui();save();jingle();return'레벨 1 고정 · 경험치를 얻지 않아요'}
  const got=[];
  for(const [k,n] of [['xp','경험치'],['luck','행운']])if(r[k]){S.buff[k]=Math.max(Date.now(),S.buff[k]||0)+r[k]*60000;got.push(`${n} 2배 ${r[k]}분`)}
  if(r.coin){S.coin+=r.coin;got.push(`코인 +${r.coin}`)}
@@ -2272,7 +2275,9 @@ addEventListener('keydown',e=>{if(e.target.id=='chatin'){if(e.code=='Escape')cha
 addEventListener('keyup',e=>{K[e.code]=0;if(SK[e.code])release(SK[e.code])});
 addEventListener('blur',()=>{for(const k in K)K[k]=0;mouse.down=false;padDown=false;stopHold()});
 const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}};
-cv.addEventListener('pointerdown',e=>{const p=pos(e);if(mode=='td')return tdClick(p.x,p.y);if(mode!='play'||paused())return;const n=Z.npcs.find(n=>Math.hypot(n.x-p.x-cam.x,n.y-8-p.y-cam.y)<14);if(n&&dist(n,P)<60){near=n;return interact()}if(near)return interact();touch=e.pointerType!='mouse';Object.assign(mouse,p,{on:true,down:true})});
+cv.addEventListener('pointerdown',e=>{const p=pos(e);if(mode=='td')return tdClick(p.x,p.y);if(mode!='play'||paused())return;const n=Z.npcs.find(n=>Math.hypot(n.x-p.x-cam.x,n.y-8-p.y-cam.y)<14);if(n&&dist(n,P)<60){near=n;return interact()}
+ if(Z.id!='pvp'&&!alive().some(e=>dist(e,P)<140)){const f=Object.entries(NET.friends).find(([,f])=>f.z==Z.id&&Math.hypot(f.x-p.x-cam.x,f.y-8-p.y-cam.y)<14);if(f)return showProfile(f[0])}
+ if(near)return interact();touch=e.pointerType!='mouse';Object.assign(mouse,p,{on:true,down:true})});
 cv.addEventListener('pointermove',e=>{if(e.pointerType=='mouse')Object.assign(mouse,pos(e),{on:true})});
 let touchKey=null,keyPtr=null,padPtr=null,padS=null,cvPtr=null,stickPtr=null,base={x:0,y:0};
 /* 스킬 버튼 끌어서 조준: 거리는 버튼 중심이 아니라 처음 닿은 곳부터 잼. AIM_ON 넘게 끌면 조준, AIM_OFF 안으로 되돌려 떼면 취소.
@@ -2742,6 +2747,70 @@ function bossGate(x,y){gshadow(x,y,34);
  gdoor(x,y,'#ff4f81');
  gbox(x-6,y-38,12,9,'#e8e0d0');gbox(x-3,y-29,6,3,'#e8e0d0');for(const k of [-1,1]){gbox(x+k*3-1.5,y-35,3,3,'#1a0c14');dot(x+k*3,y-33.5,'#ff2a4a',1)}}
 const drawProp0=drawProp;drawProp=p=>{if(p.type!='gate')return drawProp0(p);if(p.label=='훈련소')return labGate(p);if(p.label=='격투장')return bossGate(p.x,p.y);if(!p.label)return towerGate(p);drawProp0(p)};
+/* ===== 상대에게 기술 보이기: 일부 기술은 신호를 안 보내거나 작은 원만 보였음 ===== */
+const cast5=cast;cast=(mv,color,pow,opt={})=>{if(!NET.on)return cast5(mv,color,pow,opt);
+ const x=P.x,y=P.y,A=aim(150),send=NET.send;let seen=false;
+ NET.send=function(m,ex){if(m.t=='fx'&&['slash','shot','wsk'].includes(m.f.k))seen=true;return send.call(this,m,ex)};
+ try{cast5(mv,color,pow,opt)}finally{NET.send=send}
+ if(seen)return;
+ const self=['nova','stop','rain','parry'].includes(mv.t),dash=mv.t=='dash'||P.x!=x||P.y!=y;
+ const X=dash?P.x:self?x:A.t?A.t.x:x+Math.cos(A.a)*(A.d||40),Y=dash?P.y:self?y:A.t?A.t.y:y+Math.sin(A.a)*(A.d||40);
+ NET.send({t:'fx',f:{k:'sk',x,y,X,Y,R:Math.min(90,(mv.radius||mv.range||60)*.65),c:color,nm:mv.nm||mv.n}})};
+const ff1=friendFx;friendFx=f=>{if(f.k!='sk')return ff1(f);const{x,y,X,Y,R,c}=f;if(mode!='play'||![x,y,X,Y,R].every(Number.isFinite))return;
+ if(Math.hypot(X-x,Y-y)>16)boltFx(x,y-7,X,Y-7,c);
+ ringFx(X,Y-4,R,c,.6);ringFx(X,Y-4,R*.6,'#fff',.4);flashFx(X,Y-4,R*.6,c);burst(X,Y-7,c,16,R);pillarFx(X,Y,10,c,.4);
+ if(f.nm)fl(String(f.nm).slice(0,16),x,y-32,c)};
+/* 처치 모션: 쓰러진 쪽이 알려서 모두에게 보임 (처치한 사람 → 쓰러진 사람) */
+function koFx(x,y,X,Y){const c='#ff4f81';boltFx(x,y-7,X,Y-7,c);boltFx(X,Y-130,X,Y-7,c);ringFx(X,Y-4,34,c,.6);ringFx(X,Y-4,20,'#fff',.4);flashFx(X,Y-7,24,c);burst(X,Y-7,c,22,34);shake=Math.max(shake,.25)}
+const ff2=friendFx;friendFx=f=>{if(f.k!='ko')return ff2(f);if(mode=='play'&&Z?.id=='pvp'&&[f.x,f.y,f.X,f.Y].every(Number.isFinite))koFx(f.x,f.y,f.X,f.Y)};
+const dieK=die;die=()=>{if(Z.id=='pvp'&&lastFoe&&Number.isFinite(lastFoe.x)&&Number.isFinite(lastFoe.y)){const f={k:'ko',x:lastFoe.x,y:lastFoe.y,X:Math.round(P.x),Y:Math.round(P.y)};lastFoe=null;koFx(f.x,f.y,f.X,f.Y);NET.send({t:'fx',f})}dieK()};
+/* ===== 결투 신청 → 수락 → 입장 ===== */
+let match=null,invite=null,accepted=null;const REQ=new Map,WAIT=30000;
+const sameMatch=f=>!!match&&f.mt===match.mt,myId=()=>NET.host?'h':NET.myId;
+const others0=NET.others;NET.others=function(){const l=others0.call(this);return Z?.id=='pvp'?l.filter(sameMatch):l};
+const me2=NET.me;NET.me=function(){return{...me2.call(this),mt:match?.mt||''}};
+const send0=NET.send;NET.send=function(m,ex){if(m.t=='fx'&&!ex&&Z?.id=='pvp')m.f.mt=match?.mt;return send0.call(this,m,ex)};
+const ff3=friendFx;friendFx=f=>{if(Z?.id=='pvp'?!match||f.mt!==match.mt:!!f.mt)return;ff3(f)};
+/* 방장과 내가 다른 곳(결투장 안/밖)이면 끌려가지 않고 사람 목록만 갱신 */
+const onH2=onHost;onHost=m=>{if(m.t=='snap'&&mode=='play'&&m.z!=Z?.id&&(m.z=='pvp'||Z?.id=='pvp')){const f={...m.p};delete f[NET.myId];for(const k in f)f[k].n=cleanName(f[k].n);NET.friends=f;return}onH2(m)};
+function duelSend(to,o){const m={t:'pvp',to,from:myId(),...o};if(NET.guest)NET.send(m);else NET.conns.find(k=>k.peer==to&&k.open)?.send(m)}
+const who=id=>cleanName(NET.friends[id]?.n);
+const canFight=()=>mode=='play'&&!AR&&!match;
+function challenge(ids){if(!canFight())return toast('지금은 신청할 수 없어요');ids=ids.filter(i=>NET.friends[i]).slice(0,3);if(!ids.length)return toast('상대가 없어요');
+ if(invite)cancelInvite();accepted=null;const mt=Math.random().toString(36).slice(2,10);invite={mt,ids,yes:[],no:[]};
+ for(const id of ids)duelSend(id,{k:'req',mt,n:ids.length+1});toast(ids.map(who).join(', ')+'에게 결투 신청!');
+ setTimeout(()=>{if(invite?.mt==mt){if(invite.yes.length)startMatch();else{cancelInvite();toast('응답이 없어요')}}},WAIT)}
+function cancelInvite(){if(!invite)return;for(const id of invite.ids)duelSend(id,{k:'cancel',mt:invite.mt});invite=null}
+function startMatch(){const v=invite;if(!v||!v.yes.length)return;if(!canFight())return cancelInvite();invite=null;const n=v.yes.length+1;
+ for(const id of v.ids)duelSend(id,{k:v.yes.includes(id)?'go':'cancel',mt:v.mt,n});enterMatch(v.mt,n)}
+/* 연결을 옮기기 전에 '시작' 메시지가 나갈 시간을 줌 */
+function enterMatch(mt,n){toast('곧 결투장으로 이동합니다');setTimeout(()=>{if(!canFight())return;match={mt,n,at:Date.now()};REQ.clear();accepted=null;$('dlg').hidden=true;$('veil').hidden=true;enterZone('pvp');P.hp=maxHp();ui()},700)}
+function matchEnd(){const mt=match?.mt;setTimeout(()=>{if(!match||match.mt!=mt||mode!='play')return;match=null;P.down=0;enterZone('town');P.hp=maxHp();ui()},4000)}
+function duelMsg(m){const id=String(m.from),mt=String(m.mt);if(!NET.friends[id])return;
+ if(m.k=='req'){if(!canFight()||S.solo)return duelSend(id,{k:'no',mt});const n=Math.min(4,Math.max(2,Math.floor(+m.n)||2));REQ.set(id,{mt,n,t:Date.now()});jingle();toast(who(id)+'의 결투 신청! (👥 같이하기 → 받은 요청)');
+  if(!paused()&&!alive().some(e=>dist(e,P)<140))requestList();return}
+ if(m.k=='cancel'){if(REQ.get(id)?.mt==mt)REQ.delete(id);if(accepted?.mt==mt){accepted=null;toast('결투가 취소됐어요')}return}
+ if(m.k=='go'){if(accepted?.mt==mt&&accepted.id==id)enterMatch(mt,Math.min(4,Math.max(2,Math.floor(+m.n)||2)));return}
+ if(!invite||invite.mt!=mt||!invite.ids.includes(id)||invite.yes.includes(id)||invite.no.includes(id))return;
+ if(m.k=='yes'){invite.yes.push(id);toast(who(id)+' 수락!')}else if(m.k=='no'){invite.no.push(id);toast(who(id)+' 거절')}else return;
+ if(invite.yes.length+invite.no.length==invite.ids.length){if(invite.yes.length)startMatch();else invite=null}}
+function answer(id,ok){const r=REQ.get(id);REQ.delete(id);if(!r||Date.now()-r.t>WAIT)return toast('지난 신청이에요');
+ if(!ok)return duelSend(id,{k:'no',mt:r.mt});if(!canFight())return toast('지금은 수락할 수 없어요');
+ cancelInvite();if(accepted)duelSend(accepted.id,{k:'no',mt:accepted.mt});accepted={id,mt:r.mt};duelSend(id,{k:'yes',mt:r.mt});toast('수락! 시작을 기다리는 중…')}
+function requestList(){for(const [id,r] of REQ)if(Date.now()-r.t>WAIT||!NET.friends[id])REQ.delete(id);
+ if(!REQ.size)return dlg('받은 결투 요청','받은 요청이 없어요.');
+ dlg('받은 결투 요청',[...REQ].map(([id,r])=>`${who(id)} — ${r.n==2?'1:1':r.n+'명 난전'}`).join('\n'),[...REQ.keys()].flatMap(id=>[[who(id)+' 수락',()=>answer(id,true)],[who(id)+' 거절',()=>answer(id,false)]]))}
+function pickMany(sel){const l=Object.keys(NET.friends);dlg('난전 상대 고르기',`2~3명을 골라 주세요. (고른 사람 ${sel.size}명)`,
+ [...l.map(id=>[(sel.has(id)?'✔ ':'☐ ')+who(id),()=>{sel.has(id)?sel.delete(id):sel.size<3&&sel.add(id);pickMany(sel)}]),['신청 보내기',()=>challenge([...sel]),sel.size<2]])}
+function duelMenu(){if(S.solo)return dlg('결투장','지금은 혼자 하기 상태라 상대를 만날 수 없어요. 👥 같이하기에서 켜 주세요.');
+ const l=Object.keys(NET.friends),c=[['받은 요청 ('+REQ.size+')',requestList]];
+ if(invite){if(invite.yes.length)c.push([`수락한 ${invite.yes.length}명과 지금 시작`,startMatch]);c.push(['내 신청 취소',cancelInvite])}
+ else{for(const id of l)c.push([who(id)+'에게 1:1 신청',()=>challenge([id])]);if(l.length>1)c.push(['여러 명 난전 신청',()=>pickMany(new Set)])}
+ dlg('결투장',l.length?'누구에게 싸움을 걸까요?':'신청할 상대가 없어요. 상대도 같은 지역(또는 같은 비밀방)에 있어야 해요.',c)}
+TALK.duel=duelMenu;
+/* 결투장에서는 궁극기를 게이지 대신 쿨타임으로. 나오면 원래 게이지 복구 */
+let keepGauge=null;
+const upM=update;update=dt=>{if(Z.id=='pvp'){keepGauge??=gauge;gauge=100}else if(keepGauge!=null){gauge=keepGauge;keepGauge=null}upM(dt);if(mode!='play')return;if(Z.id=='pvp'){if(!match)enterZone('town')}else match=null};
 </script>
 <script>
 /* === 섬 특산어 · 물가 낚시 · 학자 동행 · 칭호 === */
@@ -2860,6 +2929,19 @@ function compPush(list){const id=compId();if(id&&comp.id==id)list.push([comp.y,(
  for(const f of NET.others()){if(!Object.hasOwn(SCH,f.co))continue;const o=FOL[f.n]||(FOL[f.n]={x:f.x,y:f.y,dir:'down',flip:1,atk:0,t:time});follow(o,f,Math.min(.1,Math.max(0,time-o.t)));o.t=time;list.push([o.y,()=>drawComp(o,f.co)])}}
 const ff0=friendFx;friendFx=f=>{if(f.k!='comp')return ff0(f);if(mode=='play'&&Object.hasOwn(SCH,f.id)&&[f.x,f.y,f.X,f.Y].every(Number.isFinite))compFx(f.id,f.x,f.y,f.X,f.Y)};
 const me0=NET.me;NET.me=function(){return{...me0.call(this),co:compId(),ti:S.title||''}};
+/* ===== 다른 사람 프로필 ===== */
+const me1=NET.me;NET.me=function(){return{...me1.call(this),pf:{lv:S.lv,job:S.job,w:S.weapon,ab:S.ability,st:['str','vit','int','agi'].map(tot),sq:S.squad}}};
+function showProfile(id){const f=NET.friends[id];if(!f)return toast('지금은 연결이 끊긴 사람이에요');
+ const d=f.pf,own=(o,k)=>typeof k=='string'&&Object.hasOwn(o,k)?o[k]:null,num=v=>Math.floor(+v)||0,t=titleOf(f.ti);
+ const L=[`${RANK[num(f.rank)]?.n||''}${t?` 《${t[1]}》`:''}`,`HP ${Math.max(0,Math.ceil(+f.hp||0))} / ${num(f.max)}`];
+ if(d){L.push(`Lv.${num(d.lv)}${own(JOB,d.job)?' · '+JOB[d.job].n:''}`,
+   Object.values(STN).map((n,i)=>`${n} ${num(d.st?.[i])}`).join(' · '),
+   `무기: ${own(WEAP,d.w)?.n||'없음'}`,`능력: ${own(ABIL,d.ab)?.n||'없음'}`,
+   `학자: ${(Array.isArray(d.sq)?d.sq.slice(0,12):[]).map(k=>own(SCH,k)?.n).filter(Boolean).join(', ')||'없음'}`)}
+ else L.push('(상대가 이전 버전이라 자세한 정보는 볼 수 없어요)');
+ dlg(cleanName(f.n)+'의 프로필',L.join('\n'),[['결투 신청',()=>challenge([id])]])}
+function profileList(){const l=Object.entries(NET.friends);if(!NET.on||!l.length)return dlg('프로필 보기','지금 같이 하는 사람이 없어요.');
+ dlg('프로필 보기','누구의 프로필을 볼까요?',l.map(([id,f])=>[cleanName(f.n),()=>showProfile(id)]))}
 
 /* ----- 칭호 ----- [키, 이름, 분류, 색, 조건 설명, 현재값, 목표] */
 const seenN=k=>Object.keys(MOB).filter(m=>(S.seen[m]||0)>=k).length,fishN=ok=>FISH.filter(f=>(S.fish||{})[f[0]]&&ok(f)).length;
@@ -2905,14 +2987,15 @@ const bzP=buildZone;buildZone=id=>{const add=(z,k,n,role,x,y)=>z.npcs.push({id:k
  m.lineWidth=5;m.beginPath();m.moveTo(CX-34,CY-30);m.lineTo(CX+34,CY+30);m.moveTo(CX+34,CY-30);m.lineTo(CX-34,CY+30);m.stroke();
  R(CX-2,CY-RY+8,4,RY*2-16,'#ffffff55');
  const z={id,W,H,g,solid,props:[],npcs:[],map,ban:[],spawn:[14*T+8,13*T]};for(const [x,y] of [[88,70],[392,70],[88,250],[392,250]])z.props.push({type:'gate',x,y,c:'#ffb040',label:'화로'});add(z,'out','출구','광장으로',14,16);return z};
-TALK.duel=()=>dlg('결투장','같은 결투장에 들어온 사람끼리 싸워. 체력과 공격력은 더 높은 사람 기준으로 맞춰져.'+(S.solo?'\n\n지금은 혼자 하기 상태라 상대를 만날 수 없어.':''),[['입장',()=>{enterZone('pvp');P.hp=maxHp()}]]);
-let foeKey='';const upP=update;update=dt=>{if(Z.id=='pvp'){const fs=Object.entries(NET.friends).filter(([,f])=>f.z=='pvp'),key=fs.map(a=>a[0]).join();
-  if(key!=foeKey){foeKey=key;P.hp=maxHp();if(key)toast('결투 상대가 있어! 시작!')}
+let foeKey='';const upP=update;update=dt=>{if(Z.id=='pvp'){const fs=Object.entries(NET.friends).filter(([,f])=>f.z=='pvp'&&sameMatch(f)),key=fs.map(a=>a[0]).join();
+  if(key!=foeKey){foeKey=key;if(!duel)P.hp=maxHp();if(key)toast('결투 상대가 있어! 시작!')}
   E=fs.filter(([,f])=>f.hp>0).map(([id,f])=>{const e=E.find(o=>o.pid==id)||Object.assign(mkBase('foe',f.x,f.y,false,1),{pid:id});Object.assign(e,{x:f.x,y:f.y,hx:f.x,hy:f.y,hp:1e8,max:1e8,stop:9,kx:0,ky:0,dead:0});return e})}
  else foeKey='';upP(dt)};
 const hurtP=hurt;hurt=(e,d,c,o={})=>{if(e.id!='foe')return hurtP(e,d,c,o);if(e.flash>0)return;const n=Math.max(1,Math.round(d*.5));e.flash=.15;gauge=Math.min(100,gauge+2);fl(n,e.x,e.y-20,'#ff4f81',10);
- const msg={t:'pvp',to:e.pid,d:n};if(NET.guest)NET.send(msg);else NET.conns.find(k=>k.peer==e.pid&&k.open)?.send(msg)};
-const pvpTake=m=>{if(Z?.id=='pvp'&&mode=='play'&&m.d>0)damagePlayer(Math.min(+m.d,maxHp()*.35))};
+ const msg={t:'pvp',to:e.pid,d:n,mt:match?.mt,x:Math.round(P.x),y:Math.round(P.y)};if(NET.guest)NET.send(msg);else NET.conns.find(k=>k.peer==e.pid&&k.open)?.send(msg)};
+let lastFoe=null;
+const pvpTake=m=>{if(m.k)return duelMsg(m);if(!match||m.mt!==match.mt)return;if(Z?.id=='pvp')lastFoe=m;
+ if(Z?.id=='pvp'&&mode=='play'&&m.d>0)damagePlayer(Math.min(+m.d,maxHp()*.35))};
 const onG=onGuest;onGuest=(c,m)=>{if(m.t!='pvp')return onG(c,m);if(m.to=='h')pvpTake(m);else NET.conns.find(k=>k.peer==m.to&&k.open)?.send(m)};
 const onH=onHost;onHost=m=>{if(m.t=='pvp')return pvpTake(m);const keep=Z?.id=='pvp'?E:null;onH(m);if(keep&&m.t=='snap'&&Z.id=='pvp')E=keep};
 /* 결투 보상: 끝까지 남으면 승리. 보상은 하루 5번까지 */
@@ -2922,9 +3005,9 @@ const pvpWin=n=>{const d=today();if(S.pvpDay!=d){S.pvpDay=d;S.pvpGot=0}const mel
  S.pvpGot++;const coin=melee?Math.min(600,150*n):200,cry=melee?2:0;S.coin+=coin;S.cry+=cry;save();ui();jingle();celebrate(title,`${coin} 코인${cry?' · 파란 수정 '+cry:''} (오늘 ${S.pvpGot}/5)`,'#ffd35a')};
 const dieP=die;die=()=>{dieP();if(Z.id=='pvp'&&duel){P.down=Infinity;toast('탈락! 승부가 날 때까지 관전')}};
 const upD=update;update=dt=>{upD(dt);if(Z.id!='pvp'){duel=null;return}const o=NET.others(),up=o.filter(f=>f.hp>0).length,me=P.hp>0&&!(P.down>0);
- if(!duel){if(o.length&&me&&up==o.length){duel={n:o.length+1};toast(duel.n>2?`${duel.n}명 난전 시작!`:'결투 시작!')}return}
- duel.n=Math.max(duel.n,o.length+1);if(!o.length){duel=null;if(P.down==Infinity)P.down=1;return}
- if(up+(me?1:0)<=1){const n=duel.n;duel=null;if(me)pvpWin(n);else P.down=4}};
+ if(!duel){if(match&&(o.length>=match.n-1||Date.now()-match.at>10000)&&o.length&&me&&up==o.length){duel={n:o.length+1};toast(duel.n>2?`${duel.n}명 난전 시작!`:'결투 시작!')}return}
+ duel.n=Math.max(duel.n,o.length+1);if(!o.length){duel=null;if(P.down==Infinity)P.down=1;matchEnd();return}
+ if(up+(me?1:0)<=1){const n=duel.n;duel=null;if(me)pvpWin(n);else P.down=Infinity;matchEnd()}};
 /* 결투장 입구(작은 콜로세움)와 경기장 화로 */
 const dpD=drawProp;drawProp=p=>{const x=Math.round(p.x),y=Math.round(p.y),R=(a,b,w,h,c)=>{C.fillStyle=c;C.fillRect(x+a,y+b,w,h)},arch=(a,b,w,h,c)=>{R(a,b+3,w,h-3,c);R(a+1,b+1,w-2,2,c);R(a+2,b,w-4,1,c)},
   fire=(a,b)=>{const f=(time*9+x+a|0)%3;R(a-2,b-4-f,5,4+f,'#ff6a2a');R(a-1,b-2-f,3,2+f,'#ffd35a')};
