@@ -177,7 +177,15 @@ const ODDS_TXT='Common 60 · Rare 30 · Epic 9 · Legendary 0.9 · Mystic 0.1 (%
 const PRICE={abil:1200,sch:1500,reset:1000,job:2000};
 const rtag=r=>`<span style="color:${RC[r]}">[${RN[r]}]</span>`;
 const boost=k=>((S.buff||{})[k]||0)>Date.now();
-function rollR(){const m=boost('luck')?2:1;let n=Math.random()*100;for(let i=4;i>0;i--)if((n-=ODDS[i]*m)<0)return i;return 0}
+/* 재증명 보상: 보스별 최고 단계를 모두 더한 만큼 뽑기 확률 상승 (최대 30단계). 값은 단계당 %p: C, R, E, L, M */
+const NG_UP=[0,0,.3,.1,.01],NG_CAP=30;
+const ngSum=()=>Math.min(NG_CAP,Object.values(S?.ng||{}).reduce((a,b)=>a+b,0));
+/* 지금 실제 확률(%) — 재증명 보너스와 행운 2배까지 반영, 합이 100을 넘으면 낮은 등급부터 줄어듦 */
+function curOdds(){const m=boost('luck')?2:1,o=[0,0,0,0,0];let left=100;for(let i=4;i>0;i--){o[i]=Math.min(left,(ODDS[i]+NG_UP[i]*ngSum())*m);left-=o[i]}o[0]=left;return o}
+/* 보스 처치 때 학자가 합류할 확률: 재증명 1단계당 1.03배씩 더해서 최대 1.9배 */
+const schRate=r=>Math.min(1,[.6,.3,.12,.09,.01][r]*(1+ngSum()*.03));
+const oddsTxt=()=>curOdds().map((v,i)=>`${RN[i]} ${+v.toFixed(2)}`).join(' · ')+` (%) · 천장/보장 없음\n재증명 ${ngSum()}/${NG_CAP}단계 보너스 적용 중`;
+function rollR(){const o=curOdds();let n=Math.random()*100;for(let i=4;i>0;i--)if((n-=o[i])<0)return i;return 0}
 
 /* ===== 무기: 검(패링·돌진) / 총(관통·재장전) / 활(차지·약점) ===== */
 const M=(n,t,o={})=>({t,mul:1,...o,cnt:o.n,n});
@@ -1265,7 +1273,7 @@ function kill(e,src){if(NET.host)NET.send({t:'kill',u:e.uid});const m=MOB[e.id];
   if(S.q.e&&S.q.e.id=='kill')prog('e',1);
   if(S.q.r){const id=S.q.r.id;if((id=='akill'&&rel=='a')||(id=='boss'&&e.boss))prog('r',1)}
   if(e.boss){const c=({konig:5,threebody:8,fermat:12,riemann:16,symphony:24})[e.id]||30;S.cry+=c;toast(`${m[0]} 해결!  파란 수정 +${c}`);jingle();if(e.id=='konig'&&!S.sch.euclid){addScholar('euclid');log('유클리드: "자네의 증명, 마음에 들었네." (학자 합류)')}
-    for(const k of ({konig:['pythagoras','lavoisier'],threebody:['newton','einstein','nightingale'],fermat:['davinci','archimedes','alhazen'],riemann:['gauss','curie'],symphony:['mozart']})[e.id]||[])if(!S.sch[k]&&Math.random()<[.6,.3,.12,.09,.01][SCH[k].r]*(e.hitP?1:2)){addScholar(k);log(`${SCH[k].n} 합류!`)}}
+    for(const k of ({konig:['pythagoras','lavoisier'],threebody:['newton','einstein','nightingale'],fermat:['davinci','archimedes','alhazen'],riemann:['gauss','curie'],symphony:['mozart']})[e.id]||[])if(!S.sch[k]&&Math.random()<schRate(SCH[k].r)*(e.hitP?1:2)){addScholar(k);log(`${SCH[k].n} 합류!`)}}
   if(S.tut==1&&e.id=='wave'){S.tutp++;if(S.tutp>=3){S.tut=2;toast('목표 달성! 광장의 안내원에게 돌아가세요')}}
   if(S.q.i&&S.q.i.mob==e.id){S.q.i.p++;if(S.q.i.p>=S.q.i.n){const q=S.q.i;S.q.i=null;S.coin+=q.coin;S.qdone++;S.hunted[q.mob]=1;toast(`의뢰 완료!  XP +${q.xp}  ${q.coin}G`);jingle();gainXp(q.xp)}}
   gainXp(m[4]*(ISLE[Z.id]?.mult||1))}
@@ -1823,7 +1831,7 @@ function rollOne(kind){const r=rollR(),D=kind=='abil'?ABIL:SCH,id=pick(Object.ke
 const WHO={abil:'뽑기상 루루',sch:'기록관 아라'};
 function pull(kind,n){const cost=PRICE[kind]*n;if(S.coin<cost)return;S.coin-=cost;const list=Array.from({length:n},()=>rollOne(kind));hudKey='';ui();save();
  gacha(list,()=>{const best=Math.max(...list.map(g=>g.r));ringFx(P.x,P.y,60,RC[best],.8);gachaMenu(kind,list.map(g=>`[${RN[g.r]}] ${g.n} (${g.sub})`).join('\n'))})}
-function gachaMenu(kind,extra){const p=PRICE[kind];dlg(WHO[kind],extra||`${kind=='abil'?'학문 능력':'학자 초빙'} — 코인으로만 뽑을 수 있어.\n${ODDS_TXT}${boost('luck')?'\n✨ 행운 2배 적용 중: Rare 이상 확률 2배':''}\n중복: ${kind=='abil'?'돌파(+8% 피해, 5회) → 이후 파란 수정':'해당 학자 LV +1 (피해 증가) → 최대 LV면 파란 수정'}`,
+function gachaMenu(kind,extra){const p=PRICE[kind];dlg(WHO[kind],extra||`${kind=='abil'?'학문 능력':'학자 초빙'} — 코인으로만 뽑을 수 있어.\n${oddsTxt()}${boost('luck')?'\n✨ 행운 2배 적용 중: Rare 이상 확률 2배':''}\n중복: ${kind=='abil'?'돌파(+8% 피해, 5회) → 이후 파란 수정':'해당 학자 LV +1 (피해 증가) → 최대 LV면 파란 수정'}`,
  [[`1회 뽑기 (${p}G)`,()=>pull(kind,1),S.coin<p],[`10연차 (${p*10}G)`,()=>pull(kind,10),S.coin<p*10],...(kind=='abil'?[['🔮 신화 능력 소문',()=>dlg(WHO[kind],'신화는 뽑는다고 끝이 아니야. 자격을 증명해야 깨어나.\n\n'+abHint())]]:[])])}
 
 function travel(){dlg('항해사 마루','어느 섬으로 갈까? 학위가 없으면 배를 못 띄워.',['town','plain','desert','fort','verse','snow','lava','maze','ruin','babel'].filter(z=>z!=S.zone).map(z=>{const Zn=ZONE[z],lock=!freePass()&&(S.lv<Zn.lv-2||S.rank<Zn.rank||S.tut<1);return[`${Zn.n}  (Lv.${Zn.lv}+${Zn.rank?' · '+RANK[Zn.rank].n:''})${lock?' 🔒':''}`,()=>enterZone(z,z=='town'?[TX(19)*T,TY(26)*T]:null),lock]}))}
@@ -1907,8 +1915,8 @@ function nextFloor(){if(AR.lab){++AR.floor;return labRoom()}const n=++AR.floor,h
  if(n>1){S.coin+=40*n;if(n>(S.top||0)){S.top=n;if(n%5==1)S.cry+=3}if(n==6)dailyWin('floor')}
  if(n%10==0)spawnBoss(BOSSES[(n/10-1)%5],.3*h);else for(let i=0;i<Math.min(7,2+n/4|0);i++){const e=mkEnemy(pick(['wave','inertia','friction','series','chance','color4']),(5+i*2.5)*T,6*T,false,h);e.aggro=true;E.push(e)}
  toast(`끝없는 탑 ${n}층 (최고 ${S.top||0})`)}
-function ngMenu(b){const max=Math.min(5,((S.ng||={})[b]||0)+1);dlg(MOB[b][0]+' 재증명','단계가 높을수록 보스가 강해지고 보상이 커져.',Array.from({length:max},(_,i)=>[`${i+1}단계`,()=>{enterArena(b);AR.ng=i+1;for(const e of E)if(e.boss){e.hp=e.max*=1+.5*(i+1);e.rage=i>=2}if(i>=1)for(const x of [8,18]){const m=mkEnemy(pick(['chance','color4']),x*T,8*T,false,1+i*.3);m.aggro=true;E.push(m)}},!freePass()&&coolLeft('arena')>0]))}
-function bossWin(e){later(2.5,abNotice);if(AR&&AR.ng&&AR.ng>((S.ng||={})[e.id]||0)){S.ng[e.id]=AR.ng;S.cry+=AR.ng*4;log(`재증명 ${AR.ng}단계 성공! 🔷+${AR.ng*4}${AR.ng==5?` — 칭호 「${MOB[e.id][0]}의 정복자」`:''}`)}
+function ngMenu(b){const max=Math.min(5,((S.ng||={})[b]||0)+1);dlg(MOB[b][0]+' 재증명',`단계가 높을수록 보스가 강해지고 보상이 커져.\n새 단계를 깰 때마다 보스의 학자 합류 확률과 능력 뽑기 확률 상승! (현재 ${ngSum()}/${NG_CAP})`,Array.from({length:max},(_,i)=>[`${i+1}단계`,()=>{enterArena(b);AR.ng=i+1;for(const e of E)if(e.boss){e.hp=e.max*=1+.5*(i+1);e.rage=i>=2}if(i>=1)for(const x of [8,18]){const m=mkEnemy(pick(['chance','color4']),x*T,8*T,false,1+i*.3);m.aggro=true;E.push(m)}},!freePass()&&coolLeft('arena')>0]))}
+function bossWin(e){later(2.5,abNotice);if(AR&&AR.ng&&AR.ng>((S.ng||={})[e.id]||0)){S.ng[e.id]=AR.ng;S.cry+=AR.ng*4;later(1.2,()=>toast(`학자 합류·능력 뽑기 확률 상승! 재증명 ${ngSum()}/${NG_CAP}단계`));log(`재증명 ${AR.ng}단계 성공! 🔷+${AR.ng*4}${AR.ng==5?` — 칭호 「${MOB[e.id][0]}의 정복자」`:''}`)}
  if(S.weapon=='fist')dailyWin('fist');if(!e.hitP)dailyWin('nohit')}
 
 /* ===== 대화 목록 ===== */
