@@ -1673,7 +1673,7 @@ function update(dt){
   /* 뭉치기 방지: 서로 밀어냄 */
   for(const o of E){if(o===e||o.dead)continue;const dx=e.x-o.x,dy=e.y-o.y,l=Math.hypot(dx,dy);if(l<18&&l>0&&!e.boss)move(e,dx/l*30*dt,dy/l*30*dt)}
   if(Q&&(e.aggro||AR)){e.cd-=dt;
-   if(e.sil<=0&&d<(e.boss?400:110)&&(e.sk-=dt*(e.boss?(proof(e),e.rage?(AR?.ng?2.5:late(e)?1.2:1.6):1.5):1))<=0){e.sk=e.boss?(e.hp<e.max*.4?(late(e)?3.4:2.6):3.8)*(EASE[e.id]?1.15:1):rnd(5,8);skill(e,Q)}
+   if(e.sil<=0&&d<(e.boss?400:110)&&(e.sk-=dt*(e.boss?(proof(e),e.rage?(AR?.ng?(e.p2?2:2.5):late(e)?1.2:1.6):1.5):1))<=0){e.sk=e.boss?(e.hp<e.max*.4?(late(e)?3.4:2.6):3.8)*(EASE[e.id]?1.15:1):rnd(5,8);skill(e,Q)}
    if(e.wind>0){if((e.wind-=dt)<=0)e.cd=1.1}
    else if(d>reach){if(e.coast<=0&&!(e.cast>0))move(e,(Q.x-e.x)/d*spd*dt,(Q.y-e.y)/d*spd*dt)}else if(e.cd<=0)windup(e,.6,Q)}
   else{if(Math.random()<dt*.5){e.wx=e.hx+rnd(-30,30);e.wy=e.hy+rnd(-30,30)}const w=Math.hypot(e.wx-e.x,e.wy-e.y);if(w>3)move(e,(e.wx-e.x)/w*14*dt,(e.wy-e.y)/w*14*dt)}}
@@ -1896,8 +1896,10 @@ const fuseRate=id=>Math.min(1,FUSE[id].rate+Math.min(3,have('notes'))*.1);
 const MYTH_REQ={pen:['리만 가설 재증명 5단계',()=>(S.ng?.riemann||0)>=5],press:['바벨의 사서 처치',()=>(S.seen.librarian||0)>0],odyssey:['미완성 교향곡 재증명 5단계',()=>(S.ng?.symphony||0)>=5]};
 const reqOk=id=>!MYTH_REQ[id]||MYTH_REQ[id][1]();
 /* 신화 능력: 뽑아도 퀘스트를 깨야 장착 가능 (전체 해금 코드는 예외) */
-const MYTH_AB={relativity:['삼체 문제 재증명 5단계',()=>(S.ng?.threebody||0)>=5,'셋이 서로를 끌어당기는 문제. 끝까지 다시 증명한 자에게 시간이 휜다.'],quantum:['페르마의 마지막 정리 재증명 5단계',()=>(S.ng?.fermat||0)>=5,'여백이 좁아 적지 못한 증명. 몇 번이고 다시 써야 상태가 정해진다.'],astro:['열죽음 처치',()=>(S.seen.heatdeath||0)>0,'뜨거운 화산 끝, 모든 것이 식는 순간을 넘으면 별이 보인다.'],philo:['불완전성 정리 처치',()=>(S.seen.godel||0)>0,'숲 깊은 곳, 스스로를 증명할 수 없는 것을 쓰러뜨려라.']};
-const abHint=()=>Object.entries(MYTH_AB).map(([id,m])=>`✦ ${ABIL[id].n} ${abOk(id)?'— 해제됨':'— "'+m[2]+'"'}`).join('\n');
+const MYTH_AB={relativity:['삼체 문제 재증명 5단계',()=>(S.ng?.threebody||0)>=5,'셋이 서로를 끌어당기는 문제. 끝까지 다시 증명한 자에게 시간이 휜다.','사막 섬의 세 천체. 재증명을 마지막 단계까지.'],quantum:['페르마의 마지막 정리 재증명 5단계',()=>(S.ng?.fermat||0)>=5,'여백이 좁아 적지 못한 증명. 몇 번이고 다시 써야 상태가 정해진다.','성채의 낡은 책. 재증명을 마지막 단계까지.'],astro:['열죽음 처치',()=>(S.seen.heatdeath||0)>0,'뜨거운 화산 끝, 모든 것이 식는 순간을 넘으면 별이 보인다.','화산의 끝에서 타오르는 마지막 열. 한 번만 넘으면 된다.'],philo:['불완전성 정리 처치',()=>(S.seen.godel||0)>0,'숲 깊은 곳, 스스로를 증명할 수 없는 것을 쓰러뜨려라.','숲의 초록색 책. 한 번만 쓰러뜨리면 된다.']};
+/* 신화 능력을 뽑은 뒤에는 단서를 한 줄 더 */
+const abClue=id=>MYTH_AB[id][2]+(S.abil[id]!=null?' 📍 '+MYTH_AB[id][3]:'');
+const abHint=()=>Object.entries(MYTH_AB).map(([id,m])=>`✦ ${ABIL[id].n} ${abOk(id)?'— 해제됨':'— "'+abClue(id)+'"'}`).join('\n');
 const abOk=id=>!MYTH_AB[id]||Object.keys(S.used||{}).some(c=>CODES[c]?.all)||MYTH_AB[id][1]();
 /* 보스를 깬 직후: 새로 풀린 능력 알림 */
 function abNotice(){for(const id in MYTH_AB)if(S.abil[id]!=null&&abOk(id)&&!(S.abSeen||={})[id]){S.abSeen[id]=1;toast(`✦ ${ABIL[id].n} 봉인 해제! 인벤토리에서 장착하세요`);jingle()}}
@@ -1993,7 +1995,7 @@ function openWin(t){if(mode!='play')return;stopHold();$('dlg').hidden=true;tab=t
 function closeWin(){$('veil').hidden=true;ui();save()}
 const byR=(ids,T)=>[...ids].sort((a,b)=>T[a].r-T[b].r),entR=T=>Object.entries(T).sort((a,b)=>a[1].r-b[1].r);
 function invHTML(){const card=(type,id)=>{const d=(type=='w'?WEAP:ABIL)[id],m=(type=='w'?S.weapons:S.abil)[id],eq=(type=='w'?S.weapon:S.ability)==id,keys=['m1',...ORD[type].filter(k=>k!='m1')].filter(k=>d[k]);
-  return`<div class="card" style="--c:${RC[d.r]}"><div class="art">${gico(type,id,48)}</div>${rtag(d.r)} <span class="dim">${type=='w'?FAM[d.f].n:DISC[d.disc]}</span><br><b>${d.n}${type=='w'&&S.enh[id]?' +'+S.enh[id]:''}${type=='a'&&S.br[id]?' ◆'+S.br[id]:''}</b><div class="dim">${d.tags.map(t=>'#'+t).join(' ')}<br>숙련 ${m}/${CAP[d.r]}${type=='w'?` · 공격 ${d.atk}<br>${FAM[d.f].d}`:''}</div><div class="dim">${keys.map(k=>`${k=='m1'?'평타':k.toUpperCase()} ${isOpen(type,id,k)?d[k].n:'🔒 '+(()=>{const i=ORD[type].indexOf(k);return skillCost(type,id,i).map(([c,n])=>ico(c,14)+n).join(' ')})()}`).join('<br>')}</div>${type=='a'&&!abOk(id)?`<div style="color:#ff4f81">🔒 힌트: ${MYTH_AB[id][2]}</div>`:''}<button data-eq="${type}:${id}" ${eq||type=='a'&&!abOk(id)?'disabled':''}>${eq?'장착 중':type=='a'&&!abOk(id)?'봉인됨':'장착'}</button></div>`};
+  return`<div class="card" style="--c:${RC[d.r]}"><div class="art">${gico(type,id,48)}</div>${rtag(d.r)} <span class="dim">${type=='w'?FAM[d.f].n:DISC[d.disc]}</span><br><b>${d.n}${type=='w'&&S.enh[id]?' +'+S.enh[id]:''}${type=='a'&&S.br[id]?' ◆'+S.br[id]:''}</b><div class="dim">${d.tags.map(t=>'#'+t).join(' ')}<br>숙련 ${m}/${CAP[d.r]}${type=='w'?` · 공격 ${d.atk}<br>${FAM[d.f].d}`:''}</div><div class="dim">${keys.map(k=>`${k=='m1'?'평타':k.toUpperCase()} ${isOpen(type,id,k)?d[k].n:'🔒 '+(()=>{const i=ORD[type].indexOf(k);return skillCost(type,id,i).map(([c,n])=>ico(c,14)+n).join(' ')})()}`).join('<br>')}</div>${type=='a'&&!abOk(id)?`<div style="color:#ff4f81">🔒 힌트: ${abClue(id)}</div>`:''}<button data-eq="${type}:${id}" ${eq||type=='a'&&!abOk(id)?'disabled':''}>${eq?'장착 중':type=='a'&&!abOk(id)?'봉인됨':'장착'}</button></div>`};
  return tab=='abil'?`<h4>✦ 학문 능력 (2번)</h4><div class="grid">${Object.keys(S.abil).map(id=>card('a',id)).join('')||'<span class="dim">능력이 없습니다. 광장의 뽑기상 루루를 찾아가세요.</span>'}</div><h4>🔮 신화 능력의 소문</h4><p class="dim" style="white-space:pre-line">${abHint()}</p>`
  :`<h4>✦ 무기 (1번)</h4><div class="grid">${byR(Object.keys(S.weapons),WEAP).map(id=>card('w',id)).join('')}</div>`}
 function itemHTML(){const list=['coin','cry',...Object.keys(ITEM).filter(k=>k!='coin'&&k!='cry'&&have(k))],n=k=>k=='coin'?S.coin:k=='cry'?S.cry:have(k);
@@ -2033,7 +2035,7 @@ function drawWin(){const group=TABS.dex.some(t=>t[0]==tab)?'dex':TABS.inv.some(t
  else if(tab=='help')h='<p>WASD·방향키: 이동 · Q: 대시 (능력을 들면 이동 기술)<br>클릭·J: 평타 (활은 누르고 떼면 차지샷)<br>1 무기 / 2 학문 — 번갈아 맞혀 연계<br>검: Z 패링 · X 돌진<br>총: Z 재장전 (흰 선이 노란 칸일 때 다시 누르면 강화) · X 관통<br>활: Z·X 특수 사격<br>학문: Z X C V Q (연속 사용 시 연산 노이즈)<br>E: 대화 · I: 인벤토리 · Esc: 메뉴<br>타워 디펜스: 1~8 학자 선택, 원하는 곳을 누르고 설치 (Esc 취소)</p>';
  else h=`<p><button data-act="low">저사양: ${S.low?'켬':'끔'}</button> <button data-act="mute">소리: ${S.mute?'끔':'켬'}</button> <button data-act="hpnum">몬스터 체력 숫자: ${S.hpNum?'켬':'끔'}</button> <button data-act="debug">디버그 표시: ${S.debug?'켬':'끔'}</button></p><p><button data-act="title" ${AR?'disabled':''}>저장하고 타이틀로</button> <button data-act="wipe">저장 초기화</button></p><p class="dim">진행 상황은 이 브라우저(localStorage)에 자동 저장됩니다.${AR?'<br>격투장 안에서는 나갈 수 없습니다.':''}</p>`;
  $('body').innerHTML=h}
-function equip(type,id){if(type=='a'&&!abOk(id))return toast('🔒 '+MYTH_AB[id][2]);if(type=='w'){S.weapon=id;S.slot='w';gun.ammo=null;gun.reload=0;bowT=0}else{S.ability=id;S.slot='a';gauge=0;toast(ABIL[id].n+' 장착')}hudKey='';drawWin()}
+function equip(type,id){if(type=='a'&&!abOk(id))return toast('🔒 '+abClue(id));if(type=='w'){S.weapon=id;S.slot='w';gun.ammo=null;gun.reload=0;bowT=0}else{S.ability=id;S.slot='a';gauge=0;toast(ABIL[id].n+' 장착')}hudKey='';drawWin()}
 $('win').onclick=ev=>{const b=ev.target.closest('button'),card=ev.target.closest('[data-sch]');
  if(!b){if(card){const id=card.dataset.sch;if(!swapSel)swapSel=id;else{swapSquad(swapSel,id);swapSel=null}drawWin();save()}return}
  if(b.disabled)return;const d=b.dataset;beep(600,.04);
@@ -2116,8 +2118,8 @@ function tdMenu(){if(S.tut<6)return dlg('방어 사령관','아직은 훈련부�
  if(!Object.keys(S.sch).length)return dlg('방어 사령관','함께 싸울 학자가 없군. 첫 보스(쾨니히스베르크의 다리)를 해결하면 유클리드가 합류한다.');
  if(!S.squad.some(k=>S.sch[k]&&!SUP[k]))return dlg('방어 사령관','편성된 학자가 없어.',[['학자 편성',()=>openWin('sch')]]);
  const wait=coolLeft('td');
- dlg('방어 사령관',`어느 전장을 지키겠나? (배치 상한 ${deployCap()} · ${FINAL}웨이브)${wait?`\n재정비 중: ${wait}초`:''}`,[...MAPS.map((m,i)=>{const lock=i>0&&!S.cleared[i-1];return[`${i+1}. ${m.n} — 보스: ${MOB[m.boss][0]}${S.cleared[i]?' ✔':''}${lock?' 🔒':''}`,()=>startTD(i),lock||wait>0]}),
-  ['♾ 무한 모드',()=>dlg('방어 사령관','5웨이브마다 변이 규칙이 쌓인다.',MAPS.map((m,i)=>[m.n,()=>startTD(i,{endless:true}),!S.cleared[i]])),!S.cleared[0]||wait>0],
+ dlg('방어 사령관',`어느 전장을 지키겠나? (배치 상한 ${deployCap()} · ${FINAL}웨이브)${wait?`\n재정비 중: ${wait}초`:''}`,[...MAPS.map((m,i)=>{const lock=i>0&&!S.cleared[i-1]&&!freePass();return[`${i+1}. ${m.n} — 보스: ${MOB[m.boss][0]}${S.cleared[i]?' ✔':''}${lock?' 🔒':''}`,()=>startTD(i),lock||wait>0]}),
+  ['♾ 무한 모드',()=>dlg('방어 사령관','5웨이브마다 변이 규칙이 쌓인다.',MAPS.map((m,i)=>[m.n,()=>startTD(i,{endless:true}),!S.cleared[i]&&!freePass()])),!S.cleared[0]&&!freePass()||wait>0],
   ['🏆 랭킹',()=>dlg('무한 모드 랭킹 (이 사이트에서 만난 사람)',rankText())]])}
 function startTD(i,o={}){stopHold();const m=MAPS[i];mode='td';app.classList.add('td');ACT=[];FX=[];TM=[];SH=[];E=[];$('hud').hidden=true;$('tdhud').hidden=false;$('dlg').hidden=true;$('veil').hidden=true;$('combo').hidden=true;
  const squad=o.practice?['euclid']:byR(S.squad.filter(owns).slice(0,deployCap()),SCH);
