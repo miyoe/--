@@ -1,7 +1,7 @@
 /* ===== 구글 로그인 · 클라우드 세이브 · 온라인 랭킹 (Supabase) =====
    아래 두 값만 채우면 켜집니다. 비어 있으면 게임은 지금처럼 이 브라우저에만 저장합니다. */
 const SUPA_URL='https://joflcndehdqeglhxvxnp.supabase.co';   // 예: https://abcdefgh.supabase.co
-const SUPA_KEY='';   // publishable(anon) 키. secret / service_role 키는 절대 넣지 마세요
+const SUPA_KEY='sb_publishable_k_35rF1oVMYgsgpk-VfUcA_pMNkYdSs';   // publishable(anon) 키. secret / service_role 키는 절대 넣지 마세요
 (()=>{
 if(!SUPA_URL||!SUPA_KEY)return;
 const META='scholar-matrix-cloud',DISCARD='scholar-matrix-discarded';
