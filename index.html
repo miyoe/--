@@ -335,7 +335,13 @@ const SAY={wave:['유클리드: "한 줄씩 증명되고 있군."','뉴턴: "다
 const KEY='scholar-matrix-v1',VER=2,TUT_END=7;
 const fresh=n=>({ver:VER,name:n||'학자',lv:1,xp:0,coin:0,cry:0,it:{},un:{},tut:0,tutp:0,pts:{str:0,vit:0,int:0,agi:0},job:null,rank:0,weapons:{fist:0},enh:{},weapon:'fist',abil:{},br:{},ability:null,slot:'w',sch:{},squad:[],presets:[null,null,null],layouts:{},q:{i:null,r:null,e:null},qdone:0,hunted:{},res:{},cleared:{},best:0,board:[],look:{},buff:{},used:{},seen:{},memo:{},cool:{},lock:null,low:false,mute:false,debug:false,zone:'town'});
 let S=fresh();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+/* stopsilver 세이브는 재화와 아이템을 항상 고정 */
+function stockLock(){if(!S.used?.stopsilver||typeof DISH=='undefined')return;S.coin=99999;S.cry=99999;
+ for(const k in ITEM)if(k!='coin'&&k!='cry')S.it[k]=999;
+ const fill=(k,ids)=>{S[k]||={};for(const id of ids)S[k][id]=999};
+ fill('bait',Object.keys(BAITS));fill('seed',Object.keys(CROP));fill('crop',Object.keys(CROP));fill('food',Object.keys(DISH));fill('bag',FISH.map(f=>f[0]))}
+setInterval(stockLock,200);
+function save(){stockLock();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 /* v1 세이브: 테스트 지급이 섞였는지 구분할 수 없으므로 재화·벽돌 조각·뽑기권 전량 회수, 학위도 초기화 */
 function migrate(d){const s=Object.assign(fresh(),d);
  if((d.ver||1)<2){s.coin=0;s.cry=0;delete s.shard;delete s.mat;delete s.ticket;s.rank=0;s.job=OLDJOB[d.job]||null;s.q={i:null,r:null,e:null};s.tut=d.tut>=3?TUT_END:0;s.tutp=0;
@@ -2157,15 +2163,11 @@ function redeem(raw){const code=String(raw).trim().toLowerCase(),r=Object.hasOwn
   for(const id in SCH){S.sch[id]||={lv:1};if(!S.squad.includes(id)&&S.squad.length<deployCap())S.squad.push(id)}
   if(!S.ability){S.ability=Object.keys(ABIL)[0];gauge=0}
   got.push('모든 무기·능력·스킬·학자·섬·보스 해금');
-   S.coin=99999;S.cry=99999;
-   for(const k in ITEM)if(k!='coin'&&k!='cry')S.it[k]=999;
-   const fill=(k,ids)=>{S[k]||={};for(const id of ids)S[k][id]=999};
-   fill('bait',Object.keys(BAITS));fill('seed',Object.keys(CROP));fill('crop',Object.keys(CROP));fill('food',Object.keys(DISH));fill('bag',FISH.map(f=>f[0]));
    for(const id in SCH){S.sch[id].lv=schMax(id);S.sch[id].aw=1}
    S.res||={};for(const k in RES)S.res[k]=RES[k].cost.length;
    S.tree||={};for(const t of Object.values(TREE))for(const n of t.nodes)S.tree[n[0]]=Math.max(S.tree[n[0]]||0,100);
    P.hp=maxHp();got.push('연구 트리 만렙 · 미로의 연구 Lv.100');
-   got.push('코인·파란 수정 99999 · 모든 아이템 999 · 학자 전원 만렙·각성')}
+   got.push('코인·파란 수정 99999 · 모든 아이템 999 고정 · 학자 전원 만렙·각성')}
  S.used[code]=1;hudKey='';ui();save();jingle();return'🎁 '+got.join(' · ')}
 function drawWin(){const group=TABS.dex.some(t=>t[0]==tab)?'dex':TABS.inv.some(t=>t[0]==tab)?'inv':'menu';$('tabs').innerHTML=TABS[group].map(([k,n])=>`<button data-tab="${k}" class="${k==tab?'on':''}">${n}</button>`).join('')+'<button data-tab="close" style="margin-left:auto">닫기 ✕</button>';
  let h='';
