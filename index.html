@@ -2145,7 +2145,13 @@ function redeem(raw){const code=String(raw).trim().toLowerCase(),r=Object.hasOwn
   for(const id in ABIL){S.abil[id]??=0;S.un['a'+id]=ORD.a.length}
   for(const id in SCH){S.sch[id]||={lv:1};if(!S.squad.includes(id)&&S.squad.length<deployCap())S.squad.push(id)}
   if(!S.ability){S.ability=Object.keys(ABIL)[0];gauge=0}
-  got.push('모든 무기·능력·스킬·학자·섬·보스 해금')}
+  got.push('모든 무기·능력·스킬·학자·섬·보스 해금');
+   S.coin=99999;S.cry=99999;
+   for(const k in ITEM)if(k!='coin'&&k!='cry')S.it[k]=999;
+   const fill=(k,ids)=>{S[k]||={};for(const id of ids)S[k][id]=999};
+   fill('bait',Object.keys(BAITS));fill('seed',Object.keys(CROP));fill('crop',Object.keys(CROP));fill('food',Object.keys(DISH));fill('bag',FISH.map(f=>f[0]));
+   for(const id in SCH)S.sch[id].aw=1;
+   got.push('코인·파란 수정 99999 · 모든 아이템 999 · 학자 전원 각성')}
  S.used[code]=1;hudKey='';ui();save();jingle();return'🎁 '+got.join(' · ')}
 function drawWin(){const group=TABS.dex.some(t=>t[0]==tab)?'dex':TABS.inv.some(t=>t[0]==tab)?'inv':'menu';$('tabs').innerHTML=TABS[group].map(([k,n])=>`<button data-tab="${k}" class="${k==tab?'on':''}">${n}</button>`).join('')+'<button data-tab="close" style="margin-left:auto">닫기 ✕</button>';
  let h='';
