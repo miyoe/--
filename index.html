@@ -947,7 +947,7 @@ const NG_TIPS=['재증명 2페이즈의 빨간 줄은 가운데부터 터져. �
 const deathTip=()=>'TIP: '+pick(AR?.ng?[...TIPS,...NG_TIPS]:TIPS);
 function arenaFail(){if(AR.floor){const n=AR.floor;S.lock=null;enterZone('town');return dlg('기록',`끝없는 탑 ${n}층에서 쓰러졌다. 다음엔 1층부터. (최고 ${S.top||0})`)}const trial=AR.trial,back=AR.back,msg=penalty(trial?'trial':'arena');enterZone(back);dlg('기록',msg)}
 function arenaClear(){if(!AR)return;const{trial,back}=AR;AR.done=true;S.lock=null;
- if(!trial&&AR.floor===undefined&&!AR.co&&!NET.guest&&!NET.others().length&&!S.nonelv)bossRecord(AR.boss,AR.t,AR.ng);
+ if(!trial&&AR.floor===undefined&&!AR.co&&!NET.guest&&!NET.others().length&&!cheated(S))bossRecord(AR.boss,AR.t,AR.ng);
  later(1.6,()=>{P.down=0;if(P.hp<=0)P.hp=maxHp();if(trial){S.rank=trial;S.xp=Math.min(S.xp,need()-1);makePlayerSpr();enterZone('town');jingle();dlg('지도 교관 태오',`★ ${RANK[trial].n} 승급! ★\n${RANK[trial].open}\n${lvCap()==Infinity?'이제 레벨 상한이 없다!':`레벨 상한이 ${lvCap()}(으)로 올랐다.`}`);gainXp(0)}else{enterZone(back);dlg('기록','문제 해결! 격투장의 문이 열렸다.')}})}
 /* ===== 효과 ===== */
 let FXOFF=false; /* 켜지면 새 이펙트를 만들지 않음 */
@@ -1607,7 +1607,7 @@ function rankMerge(list){const r=rankStore(),best=new Map;
   const v={id:String(x.id).slice(0,10),name:cleanName(x.name),wave,map:x.map,date:String(x.date).slice(0,14)},k=v.id+v.map,o=best.get(k);if(!o||o.wave<v.wave)best.set(k,v)}
  const next=[...best.values()].sort((a,b)=>b.wave-a.wave).slice(0,50),changed=JSON.stringify(next)!=JSON.stringify(r.list);r.list=next;try{localStorage.setItem(RKEY,JSON.stringify(r))}catch(e){}return changed}
 /* 예전부터 있던 내 기록도 포함 */
-function rankList(){const id=rankStore().id;rankMerge((S.board||[]).map(x=>({...x,id})));return rankStore().list}
+function rankList(){const id=rankStore().id;rankMerge(cheated(S)?[]:(S.board||[]).map(x=>({...x,id})));return rankStore().list}
 /* ===== 낚시 · 레벨 · 보스 토벌 시간 랭킹 ===== */
 let TALK_ORAL;const SKEY='scholar-matrix-scores',isTime=b=>b.startsWith('boss:');
 const better=(b,x,y)=>isTime(b)?x<y:x>y;
@@ -1621,7 +1621,8 @@ function scoreMerge(list){const best=new Map;
  const n={},out=[...best.values()].sort((a,b)=>better(a.board,a.value,b.value)?-1:1).filter(v=>(n[v.board]=(n[v.board]||0)+1)<=30);
  try{localStorage.setItem(SKEY,JSON.stringify(out))}catch(e){}return out}
 /* 세이브에서 내 기록 뽑기. 치트(nonelv) 세이브는 제외 */
-function myScores(s){if(!s||s.nonelv)return[];const date=new Date().toLocaleDateString('ko-KR'),out=[];
+function cheated(s){return!!(s&&(s.nonelv||s.used?.nonelv||s.used?.stopsilver))} /* 치트 코드를 쓴 세이브는 랭킹 등록 안 함 */
+function myScores(s){if(!s||cheated(s))return[];const date=new Date().toLocaleDateString('ko-KR'),out=[];
  const add=(board,value,info='',d=date)=>{if(value>=1)out.push({name:s.name,board,value,info,date:d})};
  add('lv',s.lv);add('catch',s.catches||0);
  const big=Object.entries(s.fish||{}).sort((a,b)=>b[1]-a[1])[0];if(big)add('size',big[1],big[0]);
@@ -2383,7 +2384,7 @@ function tdUpdate(dt){time+=dt;if(toastT>0&&(toastT-=dt)<=0)$('toast').textConte
  if(D.gk!=D.gold)tdGold()}
 const PL=new WeakMap,pathLen=p=>{let v=PL.get(p);if(!v){v=0;for(let i=1;i<p.length;i++)v+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);PL.set(p,v)}return v};
 function waveClear(){let g=Math.round((30+D.wave*10)*(D.cut_coin?.5:1));const it=Math.floor(Math.min(600,D.gold)*.04*resLv('interest'));D.gold+=g+it;log(`웨이브 ${D.wave} 정리 +${g}G${it?` (이자 +${it})`:''} — ${pick(SAY.wave)}`)}
-function record(){const w=D.wave-1;S.best=Math.max(S.best,w);if(w<1)return;S.board.push({name:S.name,wave:w,map:D.m.n,date:new Date().toLocaleDateString('ko-KR')});S.board.sort((a,b)=>b.wave-a.wave);S.board.length=Math.min(10,S.board.length)}
+function record(){const w=D.wave-1;S.best=Math.max(S.best,w);if(w<1||cheated(S))return;S.board.push({name:S.name,wave:w,map:D.m.n,date:new Date().toLocaleDateString('ko-KR')});S.board.sort((a,b)=>b.wave-a.wave);S.board.length=Math.min(10,S.board.length)}
 function tdEnd(win){D.over=true;D.al=[];D.en=[];TM=[];const i=D.i,opt={practice:D.practice,endless:D.endless};let msg;
  if(D.practice){msg=win?'모의전 성공! 안내원에게 돌아가게.':'핵이 뚫렸다. 다시 해 보게. (모의전은 패널티 없음)';if(win)S.tutTd=true}
  else if(D.endless){record();const n=D.wave-1,cry=Math.floor(n/5)*3,coin=n*60;S.cry+=cry;S.coin+=coin;msg=`무한 모드 종료: ${n}웨이브 (최고 ${S.best})\n${coin}G · 🔷+${cry}`}
