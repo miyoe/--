@@ -169,7 +169,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp
 const CODES={
  nonelv:{nonelv:true,repeat:true}, /* 레벨 1 고정 · 경험치 없음 · 스탯 9999 (여러 번 입력 가능) */
  stopsilver:{all:true,repeat:true},
- hello:{xp:10,coin:300},
+ hello:{xp:10,coin:300}, freeexp:{xp:10}, freeskill:{coin:1200},
  update:{luck:5},
 };
 
@@ -2150,8 +2150,8 @@ function redeem(raw){const code=String(raw).trim().toLowerCase(),r=Object.hasOwn
    for(const k in ITEM)if(k!='coin'&&k!='cry')S.it[k]=999;
    const fill=(k,ids)=>{S[k]||={};for(const id of ids)S[k][id]=999};
    fill('bait',Object.keys(BAITS));fill('seed',Object.keys(CROP));fill('crop',Object.keys(CROP));fill('food',Object.keys(DISH));fill('bag',FISH.map(f=>f[0]));
-   for(const id in SCH)S.sch[id].aw=1;
-   got.push('코인·파란 수정 99999 · 모든 아이템 999 · 학자 전원 각성')}
+   for(const id in SCH){S.sch[id].lv=schMax(id);S.sch[id].aw=1}
+   got.push('코인·파란 수정 99999 · 모든 아이템 999 · 학자 전원 만렙·각성')}
  S.used[code]=1;hudKey='';ui();save();jingle();return'🎁 '+got.join(' · ')}
 function drawWin(){const group=TABS.dex.some(t=>t[0]==tab)?'dex':TABS.inv.some(t=>t[0]==tab)?'inv':'menu';$('tabs').innerHTML=TABS[group].map(([k,n])=>`<button data-tab="${k}" class="${k==tab?'on':''}">${n}</button>`).join('')+'<button data-tab="close" style="margin-left:auto">닫기 ✕</button>';
  let h='';
