@@ -2136,7 +2136,7 @@ const freePass=()=>Object.keys(S.used||{}).some(c=>CODES[c]?.all);
 function redeem(raw){const code=String(raw).trim().toLowerCase(),r=Object.hasOwn(CODES,code)&&CODES[code];
  if(!r)return'없는 코드예요.';
  S.used||={};S.buff||={};if(!r.repeat&&S.used[code])return'이미 사용한 코드예요.';
- if(r.nonelv){S.nonelv=true;S.lv=1;S.xp=0;S.pts={str:9999,vit:9999,int:9999,agi:9999};P.hp=maxHp();hudKey='';ui();save();jingle();return'레벨 1 고정 · 모든 스탯 9999'}
+ if(r.nonelv){S.nonelv=true;S.rank=RANK.length-1;makePlayerSpr();S.lv=1;S.xp=0;S.pts={str:9999,vit:9999,int:9999,agi:9999};P.hp=maxHp();hudKey='';ui();save();jingle();return'레벨 1 고정 · 모든 스탯 9999 · 교수 승급'}
  const got=[];
  for(const [k,n] of [['xp','경험치'],['luck','행운']])if(r[k]){S.buff[k]=Math.max(Date.now(),S.buff[k]||0)+r[k]*60000;got.push(`${n} 2배 ${r[k]}분`)}
  if(r.coin){S.coin+=r.coin;got.push(`코인 +${r.coin}`)}
@@ -2151,6 +2151,9 @@ function redeem(raw){const code=String(raw).trim().toLowerCase(),r=Object.hasOwn
    const fill=(k,ids)=>{S[k]||={};for(const id of ids)S[k][id]=999};
    fill('bait',Object.keys(BAITS));fill('seed',Object.keys(CROP));fill('crop',Object.keys(CROP));fill('food',Object.keys(DISH));fill('bag',FISH.map(f=>f[0]));
    for(const id in SCH){S.sch[id].lv=schMax(id);S.sch[id].aw=1}
+   S.res||={};for(const k in RES)S.res[k]=RES[k].cost.length;
+   S.tree||={};for(const t of Object.values(TREE))for(const n of t.nodes)S.tree[n[0]]=Math.max(S.tree[n[0]]||0,100);
+   P.hp=maxHp();got.push('연구 트리 만렙 · 미로의 연구 Lv.100');
    got.push('코인·파란 수정 99999 · 모든 아이템 999 · 학자 전원 만렙·각성')}
  S.used[code]=1;hudKey='';ui();save();jingle();return'🎁 '+got.join(' · ')}
 function drawWin(){const group=TABS.dex.some(t=>t[0]==tab)?'dex':TABS.inv.some(t=>t[0]==tab)?'inv':'menu';$('tabs').innerHTML=TABS[group].map(([k,n])=>`<button data-tab="${k}" class="${k==tab?'on':''}">${n}</button>`).join('')+'<button data-tab="close" style="margin-left:auto">닫기 ✕</button>';
