@@ -52,19 +52,24 @@ async function push(){if(!ready||busy||!user)return;const data=get(KEY),mark='fb
 
 async function pushScores(){let s;try{s=JSON.parse(get(KEY))}catch(e){return}if(!s||cheated(s))return;
  const uid=user.uid;
- for(const r of myScores(s)){const ref=board(r.board).doc(uid),old=(await ref.get()).data();
-  if(!old||better(r.board,r.value,old.value)||old.name!=r.name&&old.value==r.value)await ref.set({uid,name:r.name,value:Math.floor(r.value),info:String(r.info||'').slice(0,20),date:r.date})}
- for(const r of rankList().filter(x=>x.id==uid.slice(0,10))){const ref=db.collection('waves').doc(uid+'_'+MAPS.findIndex(m=>m.n==r.map)),old=(await ref.get()).data();
-  if(!old||r.wave>old.wave)await ref.set({uid,name:r.name,wave:r.wave,map:r.map,date:r.date})}}
+ for(const r of myScores(s)){const k=`fb-sc:${uid}:${r.board}`,sig=JSON.stringify([r.name,r.value]);if(get(k)==sig)continue;
+  const ref=board(r.board).doc(uid),old=(await ref.get()).data();
+  if(!old||better(r.board,r.value,old.value)||old.name!=r.name&&old.value==r.value)await ref.set({uid,name:r.name,value:Math.floor(r.value),info:String(r.info||'').slice(0,20),date:r.date});
+  put(k,sig)}
+ for(const r of rankList().filter(x=>x.id==uid.slice(0,10))){const k=`fb-wv:${uid}:${r.map}`,sig=JSON.stringify([r.name,r.wave]);if(get(k)==sig)continue;
+  const ref=db.collection('waves').doc(uid+'_'+MAPS.findIndex(m=>m.n==r.map)),old=(await ref.get()).data();
+  if(!old||r.wave>old.wave)await ref.set({uid,name:r.name,wave:r.wave,map:r.map,date:r.date});
+  put(k,sig)}}
 
 /* 랭킹 받아오기 */
 async function pull(names){if(!user)return;const got=[];
- await Promise.all(names.map(async b=>{const q=await board(b).orderBy('value',isTime(b)?'asc':'desc').limit(30).get();
+ await Promise.all(names.map(async b=>{const q=await board(b).orderBy('value',isTime(b)?'asc':'desc').limit(10).get();
   q.forEach(d=>got.push({...d.data(),board:b,id:d.id.slice(0,10)}))}));scoreMerge(got)}
-async function pullWaves(){const q=await db.collection('waves').orderBy('wave','desc').limit(50).get();rankMerge(q.docs.map(d=>({...d.data(),id:d.data().uid.slice(0,10)})))}
+async function pullWaves(map){if(!user)return;const q=await db.collection('waves').where('map','==',map).orderBy('wave','desc').limit(10).get();rankMerge(q.docs.map(d=>({...d.data(),id:d.data().uid.slice(0,10)})))}
 const hook=(fn,names)=>async(...a)=>{try{await push();await pull(names(...a))}catch(e){console.warn(e)}fn(...a)};
 fishRank=hook(fishRank,()=>['size','catch']);lvRank=hook(lvRank,()=>['lv']);
 bossRank=hook(bossRank,id=>id?['boss:'+id]:[]);
+const mapRank0=mapRank;mapRank=async map=>{if(map)try{await push();await pullWaves(map)}catch(e){console.warn(e)}mapRank0(map)};
 
 /* 이 기기의 랭킹 ID를 계정 ID로 바꿔, 내 기록이 두 줄로 나오지 않게 함 */
 function adoptId(uid){const r=rankStore(),old=r.id,id=uid.slice(0,10);if(old==id)return;
@@ -80,7 +85,7 @@ async function sync(){const doc=await saveRef().get(),cloud=doc.exists?doc.data(
    if(confirm(`저장이 두 개 있어요.\n\n[확인] 클라우드: ${brief(cloud)}\n[취소] 이 기기: ${brief(local)}`))return useCloud(cloud);
    put('fb-backup',cloud)}}
  else if(cloud)put('fb-sync:'+user.uid,cloud);
- ready=true;await push();await pullWaves()}
+ ready=true;await push()}
 
 (async()=>{try{
  await script('app');await script('auth');await script('firestore');
@@ -92,6 +97,6 @@ async function sync(){const doc=await saveRef().get(),cloud=doc.exists?doc.data(
   try{await sync()}catch(e){console.warn(e);label('동기화 실패 · 새로고침 해주세요',true)}});
  btn.onclick=async()=>{if(user){await push();return auth.signOut()}
   try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){alert('로그인 실패: '+(e.code||e.message))}};
- setInterval(push,30000);addEventListener('visibilitychange',()=>{if(document.hidden)push()});
+ setInterval(push,180000);addEventListener('visibilitychange',()=>{if(document.hidden)push()});
 }catch(e){console.warn(e);label('로그인 서버에 연결 못 함',true)}})();
 })();
