@@ -5311,10 +5311,10 @@ const PARTS={hull:['선체',['철갑','피해 30% 감소 · 들이받기'],['경
  store:['보급실',['자동 수리','선체가 천천히 회복'],['상자 자석','가까운 상자 자동 회수']]},COST=[1500,3000,6000];
 const RELIC={arch:['아르키메데스의 거울','주변 적에게 불'],anti:['안티키테라 장치','돌진 경로·낙하지점 예측'],armil:['혼천의','적의 시간 감속']};
 const B0=JSON.parse(JSON.stringify({ship:B.ship,cannon:B.cannon,harpoon:B.harpoon,repair:B.repair}));
-const cleanUp=u=>{const b={};for(const k in PARTS){const a=u?.b?.[k]||[];b[k]=[Math.floor(lim(a[0],0,3)),a[1]?1:0]}return{b,r:(Array.isArray(u?.r)?u.r:[]).filter(k=>Object.hasOwn(RELIC,k)).slice(0,2)}};
+const cleanUp=u=>{const b={};for(const k in PARTS){const a=u?.b?.[k]||[];b[k]=[Math.floor(lim(a[0],0,k=='hull'?6:3)),a[1]?1:0]}return{b,r:(Array.isArray(u?.r)?u.r:[]).filter(k=>Object.hasOwn(RELIC,k)).slice(0,2)}};
 const has=(k,i)=>{const a=SEA.v?.up?.b[k];return !!a&&a[0]>=3&&a[1]==i};
 function applyUp(u){for(const k in B0)Object.assign(B[k],B0[k]);const L=k=>Math.min(2,u.b[k][0]),is=(k,i)=>u.b[k][0]>=3&&u.b[k][1]==i;
- B.ship.hull=Math.round(B.ship.hull*(1+.1*L('hull')));B.cannon.dmg*=1+.1*L('cannon');B.harpoon.cd*=1-.08*L('harp');B.ship.accel*=1+.08*L('sail');B.repair.perSec*=1+.1*L('store');
+ B.ship.hull=Math.round(B.ship.hull*(1+.1*L('hull')+.15*Math.max(0,u.b.hull[0]-3)));B.cannon.dmg*=1+.1*L('cannon');B.harpoon.cd*=1-.08*L('harp');B.ship.accel*=1+.08*L('sail');B.repair.perSec*=1+.1*L('store');
  if(is('hull',1)){B.ship.maxSpeed*=1.2;B.ship.turn*=1.35}
  if(is('cannon',0)){B.cannon.balls=5;B.cannon.range*=.65;B.cannon.dmg*=1.3}
  if(is('cannon',1)){B.cannon.balls=1;B.cannon.dmg*=1.3;B.cannon.range*=1.5;B.cannon.speed*=1.25}}
@@ -5325,7 +5325,7 @@ const hf=hitFoe;hitFoe=(e,b)=>{const V=SEA.v;
  hf(e,b);if(b.k!='harp')return;
  if(has('harp',0))for(const q of V.sharks)if(Math.hypot(q.x-e.x,q.y-e.y)<140){q.stun=3;q.st='swim';q.t=3;ev('wave',q.x,q.y)}
  if(has('harp',1)&&e.type=='pirate')e.pull=1.5};
-const hs=hurtShip;hurtShip=(d,c=0,ch=.5)=>{if(SEA.v.ship.ghost>0)return;const k=has('hull',0)?.7:1;hs(d*k,c*k,ch)};
+const hs=hurtShip;hurtShip=(d,c=0,ch=.5)=>{if(SEA.v.ship.ghost>0)return;const k=(has('hull',0)?.7:1)*.65 /* 항해 난이도 완화 */;hs(d*k,c*k,ch)};
 const sp=shipPhysics;shipPhysics=dt=>{const V=SEA.v,s=V.ship,x=s.x,y=s.y,a=B.ship.accel,m=B.ship.maxSpeed;
  if(s.boost>0){B.ship.accel*=3;B.ship.maxSpeed*=1.8}sp(dt);B.ship.accel=a;B.ship.maxSpeed=m;
  if(V.kr?.arms.length){s.x=x;s.y=y;s.vx=s.vy=0}};
@@ -5334,15 +5334,19 @@ for(const [n,f] of [['shark',sharkAI],['pirate',pirateAI]]){const w=(e,dt)=>f(e,
 const BOT={id:'bot',role:'gun',cdSal:0},AI_EFF=.7;
 const botRoles=()=>{const c=Object.values(SEA.v?.crew||{}).filter(p=>p.id!='bot'),has_=new Set(c.map(p=>p.role));return['helm','supply','gun'].filter(r=>!has_.has(r)).slice(0,Math.max(0,3-c.length))};
 /* 조타: 암초·소용돌이·끝은 피하고, 해적과는 옆구리를 대고, 한가하면 상자로 */
-function botSteer(){const V=SEA.v,s=V.ship,near=a=>a.reduce((b,e)=>{const d=Math.hypot(e.x-s.x,e.y-s.y);return!b||d<b.d?{e,d}:b},null);
- const ahead=[60,120,180].map(l=>({x:s.x+Math.cos(s.h)*l,y:s.y+Math.sin(s.h)*l}));
- const bad=[...V.reefs,...V.whirls].find(r=>ahead.some(q=>Math.hypot(q.x-r.x,q.y-r.y)<r.r+40))||ahead.map(q=>q.x<120||q.y<120||q.x>B.world-120||q.y>B.world-120?{x:q.x,y:q.y}:null).find(Boolean);
- let want=s.h,gas=-.6;const p=near(V.boss?[...V.pirates,V.boss]:V.pirates),c=near(V.crates.filter(c=>!c.pull));
- if(bad){want=s.h+(angDiff(Math.atan2(bad.y-s.y,bad.x-s.x),s.h)>0?-1.4:1.4);gas=-.35}
- else if(p&&p.d<420){const a=Math.atan2(p.e.y-s.y,p.e.x-s.x),side=angDiff(a,s.h)>0?-1:1;want=a+side*(p.d>B.cannon.range*.8?1.1:1.6)}
- else if(c&&c.d<600){want=Math.atan2(c.e.y-s.y,c.e.x-s.x);gas=c.d<B.salvage.range*.6?0:-.7}
+function botSteer(){const V=SEA.v,s=V.ship,near=a=>a.reduce((b,e)=>{const d=Math.hypot(e.x-s.x,e.y-s.y);return!b||d<b.d?{e,d}:b},null),dir=e=>Math.atan2(e.y-s.y,e.x-s.x);
+ const B_=V.boss,p=near(B_?[...V.pirates,B_]:V.pirates),c=near(V.crates.filter(c=>!c.pull));
+ let want=s.h,gas=-.6;
+ /* 보스 공격 피하기가 가장 먼저 */
+ if(B_&&B_.kind=='fang'&&(B_.st=='aim'||B_.st=='lunge')){want=B_.h+(angDiff(Math.atan2(s.y-B_.y,s.x-B_.x),B_.h)>0?1.57:-1.57);gas=-1}
+ else if(B_&&B_.kind=='calm'&&B_.st=='charge'&&Math.hypot(B_.x-s.x,B_.y-s.y)<280){want=dir(B_)+Math.PI;gas=-1}
+ else if(p&&p.d<460){const a=dir(p.e),side=angDiff(a,s.h)>0?-1:1,r=B.cannon.range;want=a+side*(p.d>r*.75?.9:p.d<r*.35?2.2:1.57);gas=-.7}
+ else if(c&&c.d<700){want=dir(c.e);gas=c.d<B.salvage.range*.6?0:Math.abs(angDiff(want,s.h))>1.2?-.35:-.9}
  else if(safe(s.x,s.y))return{ax:0,ay:0,act:0};
- return{ax:clamp(angDiff(want,s.h)*1.5,-1,1),ay:gas,act:0}}
+ /* 여러 방향을 미리 살펴 암초·소용돌이·바다 끝이 없는 길을 고름 */
+ const danger=a=>[50,110,180,250].reduce((sum,l,i)=>{const x=s.x+Math.cos(a)*l,y=s.y+Math.sin(a)*l,hit=x<120||y<120||x>B.world-120||y>B.world-120||[...V.reefs,...V.whirls].some(r=>Math.hypot(x-r.x,y-r.y)<r.r+50);return sum+(hit?8-i*2:0)},0);
+ let best=want,score=1e9;for(const o of [0,.35,-.35,.7,-.7,1.2,-1.2,1.8,-1.8,2.5,-2.5,Math.PI]){const a=want+o,v=danger(a)+Math.abs(o)+Math.abs(angDiff(a,s.h))*.2;if(v<score){score=v;best=a}}
+ return{ax:clamp(angDiff(best,s.h)*2,-1,1),ay:gas,act:0}}
 const spB=shipPhysics;shipPhysics=dt=>{if(!botRoles().includes('helm'))return spB(dt);
  /* 사람이 배에 있지만 키가 비었을 때만: 항구에서는 멋대로 출발하지 않음 */
  const s=SEA.v.ship,idle=safe(s.x,s.y);SEA.v.crew.bot={id:'bot',role:'helm',down:0,in:idle?{ax:0,ay:0,act:0}:botSteer()};try{spB(dt)}finally{delete SEA.v.crew.bot}};
@@ -5350,7 +5354,7 @@ let botGun=0,botHarp=0;
 const simB=sim;sim=dt=>{simB(dt);const V=SEA.v;if(!V)return;const s=V.ship,R=B.repair,roles=botRoles();
  if(roles.includes('gun')){botGun-=dt;botHarp-=dt;
   if(botGun<=0)for(const side of ['p','s']){if(s[side=='s'?'cdS':'cdP']>0)continue;const base=sideDir(side);
-   if(foes().some(e=>Math.hypot(e.x-s.x,e.y-s.y)<B.cannon.range*.95&&Math.abs(angDiff(Math.atan2(e.y-s.y,e.x-s.x),base))<=B.cannon.arc)){fireCannon(BOT,side,null);botGun=.7;break}}
+   if(foes().some(e=>Math.hypot(e.x-s.x,e.y-s.y)<B.cannon.range*.95&&Math.abs(angDiff(Math.atan2(e.y-s.y,e.x-s.x),base))<=B.cannon.arc)){fireCannon(BOT,side,null);botGun=.3;break}}
   if(botHarp<=0&&foes().some(e=>Math.hypot(e.x-s.x,e.y-s.y)<B.harpoon.range*.9)){fireHarpoon(BOT,null);botHarp=B.harpoon.cd*2}}
  if(roles.includes('supply')){BOT.cdSal-=dt;
   if(s.hull>0&&s.hull<s.max){const add=Math.min(R.perSec*AI_EFF*(s.planks>0?1:R.noPlankMul)*dt,s.max-s.hull);s.hull+=add;
@@ -5410,10 +5414,10 @@ const sh_=seaHud;seaHud=()=>{sh_();const V=SEA.v,p=me();if(!p)return;
  [...$('seaHot').children].forEach((b,i)=>{const cd=a[i][5]||0,em=b.querySelector('em');em.style.display=cd>0?'flex':'none';if(cd>0){em.style.setProperty('--p',clamp(cd/a[i][6],0,1));em.textContent=cd.toFixed(1)}});
  seaRepeat()};
 function boatMenu(){const b=S.boat||(S.boat={});const ch=[];
- for(const [k,[n,...br]] of Object.entries(PARTS)){const [lv,pk]=b[k]||[0,0];if(lv>=3){ch.push([`${n} · ${br[pk][0]} (완료)`,boatMenu]);continue}
-  const buy=i=>{if(S.coin<COST[lv])return toast('코인이 부족해요'),boatMenu();S.coin-=COST[lv];b[k]=[lv+1,i];ui();save();jingle();boatMenu()};
-  if(lv<2)ch.push([`${n} Lv.${lv}→${lv+1} (${COST[lv]}G)`,()=>buy(0)]);else br.forEach(([bn,d],i)=>ch.push([`${n} 3단계: ${bn} — ${d} (${COST[2]}G)`,()=>buy(i)]))}
- ch.push(['돌아가기',captain]);dlg(CAP_,`배 강화 (보유 ${S.coin}G)\n3단계에서 갈림길을 골라. 한 번 고르면 못 바꿔.\n함께 탈 때는 방장의 배를 따라가.`,ch)}
+ for(const [k,[n,...br]] of Object.entries(PARTS)){const [lv,pk]=b[k]||[0,0];const top=k=='hull'?6:3,PC=[...COST,10000,15000,20000];if(lv>=top){ch.push([`${n} · ${br[pk][0]}${top>3?' Lv.'+lv:''} (완료)`,boatMenu]);continue}
+  const FC=[15,30,60,80,120,160],buy=i=>{if(S.coin<PC[lv]||frag()<FC[lv])return toast(S.coin<PC[lv]?'코인이 부족해요':'파편이 부족해요'),boatMenu();S.coin-=PC[lv];S.frag-=FC[lv];b[k]=[lv+1,i];ui();save();jingle();boatMenu()};
+  if(lv>=3)ch.push([`${n} · ${br[pk][0]} Lv.${lv}→${lv+1} 체력 +15% (${PC[lv]}G + 파편 ${FC[lv]})`,()=>buy(pk)]);else if(lv<2)ch.push([`${n} Lv.${lv}→${lv+1} (${COST[lv]}G + 파편 ${FC[lv]})`,()=>buy(0)]);else br.forEach(([bn,d],i)=>ch.push([`${n} 3단계: ${bn} — ${d} (${COST[2]}G + 파편 ${FC[2]})`,()=>buy(i)]))}
+ ch.push(['돌아가기',captain]);dlg(CAP_,`배 강화 (보유 ${S.coin}G · 파편 ${frag()})\n3단계에서 갈림길을 골라. 한 번 고르면 못 바꿔.\n함께 탈 때는 방장의 배를 따라가.`,ch)}
 function relicMenu(){const own=S.relics||[],eq=S.eq||(S.eq=[]);dlg(CAP_,own.length?'유물은 2개까지 장착해. (R · T)':'아직 유물이 없어. 상어 지느러미 해협부터의 해역 보스를 물리쳐 봐.',[...own.map(k=>[`${eq.includes(k)?'[장착] ':''}${RELIC[k][0]} — ${RELIC[k][1]}`,()=>{const i=eq.indexOf(k);if(i>=0)eq.splice(i,1);else{if(eq.length>1)eq.shift();eq.push(k)}save();relicMenu()}]),['돌아가기',captain]])}
 const cp=captain;captain=()=>{cp();for(const [t,f] of [['배 강화',boatMenu],['고대 유물',relicMenu]])addChoice(t,false,f)};TALK.captain=captain;
 /* ---------- 해역 보스: 해파리 · 메갈로돈 · 해적왕 (크라켄은 위의 krakenSim) ---------- */
@@ -5436,13 +5440,15 @@ function bossAI(e,dt){const V=SEA.v,s=V.ship,dx=s.x-e.x,dy=s.y-e.y,d=Math.hypot(
  else{drift(250,34);
   if(e.st=='aim'){if(e.t<=0){for(let i=-3;i<=3;i++)bossShot(e,e.aa+i*.17,130,22);ev('smoke',e.x,e.y);ev('snd',e.x,e.y,{f:60,d:.35});e.st='move';e.t=rage?2.6:4;if(rage&&!e.again){e.again=1;e.t=.7}else e.again=0}}
   else if(e.t<=0&&d<420){e.st='aim';e.t=1;e.aa=Math.atan2(s.y+s.vy*.8-e.y,s.x+s.vx*.8-e.x)}
-  if(e.cd<=0){e.cd=14;const z=seaOf(V.zone),q=V.pirates.length<z.maxPirate&&edgeSpawn(430);if(q){const hp=Math.round(B.pirate.hp*z.hp);V.pirates.push({type:'pirate',id:V.uid++,...q,h:to,vx:0,vy:0,hp,max:hp,st:'sail',t:0,cd:2,aim:0,ax:0,ay:0,tRam:rnd(...B.pirate.ramEvery),dir:1,flash:0,slow:0});say(s.x,s.y-72,'제국주의 해적왕이 부하를 불렀다!','#ff4f81')}}}
+  if(e.cd<=0){e.cd=14;const z=seaOf(V.zone),q=V.pirates.length<z.maxPirate&&edgeSpawn(430);if(q){const hp=Math.round(B.pirate.hp*z.hp);V.pirates.push({called:1,type:'pirate',id:V.uid++,...q,h:to,vx:0,vy:0,hp,max:hp,st:'sail',t:0,cd:2,aim:0,ax:0,ay:0,tRam:rnd(...B.pirate.ramEvery),dir:1,flash:0,slow:0});say(s.x,s.y-72,'제국주의 해적왕이 부하를 불렀다!','#ff4f81')}}}
  e.x=clamp(e.x,40,B.world-40);e.y=clamp(e.y,40,B.world-40)}
 function bossSim(dt){const V=SEA.v,s=V.ship,c=BOSS_SEA[V.zone];if(!c)return;
  if(safe(s.x,s.y)){if(V.boss){V.boss=null;V.tBoss=BOSS_WAIT}return}
- if(!V.boss){if((V.tBoss-=dt)<=0){const q=edgeSpawn(380);if(!q)return;V.boss={type:'boss',kind:V.zone,id:V.uid++,...q,h:0,vx:0,vy:0,hp:c.hp,max:c.hp,r:c.r,flash:0,st:'move',t:4,cd:3};say(s.x,s.y-90,SEA_BOSS[V.zone]+' 출현!','#ff4f81');ev('snd',s.x,s.y,{f:80,d:.4})}return}
+ if(!V.boss){if((V.tBoss-=dt)<=0){const q=edgeSpawn(380);if(!q)return;V.boss={type:'boss',kind:V.zone,id:V.uid++,...q,h:0,vx:0,vy:0,hp:Math.round(c.hp*.75),max:Math.round(c.hp*.75),r:c.r,flash:0,st:'move',t:4,cd:3};say(s.x,s.y-90,SEA_BOSS[V.zone]+' 출현!','#ff4f81');ev('snd',s.x,s.y,{f:80,d:.4})}return}
  bossAI(V.boss,dt)}
-const simS=sim;sim=dt=>{simS(dt);if(SEA.v)bossSim(dt)};
+const simS=sim;sim=dt=>{simS(dt);if(!SEA.v)return;bossSim(dt);
+ /* 보스전(크라켄 포함) 중에는 보스가 부른 부하만 남김 */
+ const V=SEA.v;if(V&&(V.boss||V.kr)){V.sharks=V.sharks.filter(q=>q.called);V.pirates=V.pirates.filter(q=>q.called)}};
 const hfB=hitFoe;hitFoe=(e,b)=>{if(e.type!='boss')return hfB(e,b);const V=SEA.v,z=seaOf(V.zone);if(V.boss!==e)return;
  const d=Math.max(1,Math.round(b.dmg));e.hp-=d;e.flash=.15;say(e.x,e.y-30,String(d),'#ffe45a');if(b.x!=null)ev('boom',b.x,b.y);
  if(e.hp>0)return;e.dead=1;V.boss=null;V.tBoss=BOSS_AGAIN;V.loot.coin+=Math.round(400*z.loot);V.loot.frag+=Math.round(5*z.loot);
