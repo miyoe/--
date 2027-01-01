@@ -170,7 +170,7 @@ const CODES={
  nonelv:{nonelv:true,repeat:true}, /* 레벨 1 고정 · 경험치 없음 · 스탯 9999 (여러 번 입력 가능) */
  stopsilver:{all:true,repeat:true},
  hello:{xp:10,coin:300}, freeexp:{xp:10}, freeskill:{coin:1200},
- update:{luck:5},
+ update:{luck:5}, google:{xp:10,frag:10},
 };
 
 /* =====================================================================
@@ -2228,6 +2228,7 @@ function redeem(raw){const code=String(raw).trim().toLowerCase(),r=Object.hasOwn
  for(const [k,n] of [['xp','경험치'],['luck','행운']])if(r[k]){S.buff[k]=Math.max(Date.now(),S.buff[k]||0)+r[k]*60000;got.push(`${n} 2배 ${r[k]}분`)}
  if(r.coin){S.coin+=r.coin;got.push(`코인 +${r.coin}`)}
  if(r.cry){S.cry+=r.cry;got.push(`파란 수정 +${r.cry}`)}
+ if(r.frag){S.frag=(S.frag||0)+r.frag;got.push(`📜 파편 +${r.frag}`)}
  if(r.all){for(const id in WEAP){S.weapons[id]??=0;S.un['w'+id]=ORD.w.length}
   for(const id in ABIL){S.abil[id]??=0;S.un['a'+id]=ORD.a.length}
   for(const id in SCH){S.sch[id]||={lv:1};if(!S.squad.includes(id)&&S.squad.length<deployCap())S.squad.push(id)}
@@ -4606,6 +4607,7 @@ if(typeof Z!='undefined'&&Z&&(ISLE[Z.id]||['town','farm','academy','mirolab'].in
 <script>
 /* ===== 업데이트 내역: 새 업데이트는 배열 맨 앞에 추가 ===== */
 (()=>{const NEWS=[
+ ['beta 1.3.0','구글계정 연동!<br>New code! google'],
  ['beta 1.2.1','항해 업데이트!'],
 ['beta 1.1.1','보스 개편']];
 TABS.menu.push(['news','업데이트']);
