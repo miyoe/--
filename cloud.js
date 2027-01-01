@@ -13,6 +13,30 @@ const box=document.createElement('div');box.style.cssText='display:flex;justify-
 document.getElementById('bCont').parentElement.after(box);
 const label=(t,off=false)=>{btn.textContent=t;btn.disabled=off};
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+/* ===== 관리자 계정 ===== */
+/* 이메일을 그대로 적지 않고 SHA-256 값만 둠 */
+const ADMIN_HASH='972a70d29bf4b08349eeefa3b8f92f3daf2f54e453fdd0f9acd4703e6667e7d3';
+const CHEATS=['nonelv','stopsilver'];
+let isAdmin=false,allow=false;
+const redeem0=redeem;redeem=raw=>!allow&&CHEATS.includes(String(raw).trim().toLowerCase())?'없는 코드예요.':redeem0(raw);
+async function setAdmin(u){let ok=false;
+ if(u&&u.email&&u.emailVerified){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u.email.toLowerCase()));ok=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')==ADMIN_HASH}
+ isAdmin=ok;const i=TABS.menu.findIndex(t=>t[0]=='admin');
+ if(ok&&i<0)TABS.menu.push(['admin','관리자']);if(!ok&&i>=0)TABS.menu.splice(i,1)}
+const BK='admin-backup:';
+const drawWin0=drawWin;drawWin=()=>{if(tab=='admin'&&!isAdmin)tab='set';drawWin0();if(tab!='admin')return;
+ const has=get(BK+user.uid),body=document.getElementById('body');
+ body.innerHTML=`<p>관리자 기능이에요. 켠 세이브는 랭킹에 등록되지 않아요.</p>
+ <p><button data-adm="stopsilver">전부 해금</button> <button data-adm="nonelv">무적 모드 (레벨 1 · 스탯 9999 · 페널티 없음)</button></p>
+ <p><button data-adm="restore" ${has?'':'disabled'}>켜기 전 세이브로 되돌리기</button></p><p id="admmsg" role="status"></p>`;
+ body.querySelectorAll('[data-adm]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();admin(b.dataset.adm)})};
+async function admin(what){if(!isAdmin||!user)return;const key=BK+user.uid;
+ if(what=='restore'){const data=get(key);if(!data||!confirm('관리자 기능을 켜기 전 세이브로 되돌릴까요?\n그 뒤에 진행한 내용은 사라져요.'))return;
+  save=()=>{};put(KEY,data);try{localStorage.removeItem(key)}catch(e){}await push();return location.reload()}
+ if(!confirm('지금 세이브에 적용할까요?\n적용 전 세이브는 이 기기에 백업해 둬요.'))return;
+ if(!get(key)){save();put(key,JSON.stringify(S))}
+ allow=true;let msg;try{msg=redeem(what)}finally{allow=false}save();drawWin();document.getElementById('admmsg').textContent=msg}
+
 if(!FIREBASE_CONFIG.apiKey)return label('Firebase 설정 필요',true);
 if(location.protocol=='file:')return label('구글 로그인은 웹에 올려야 돼요',true);
 label('로그인 연결 중…',true);
@@ -62,6 +86,7 @@ async function sync(){const doc=await saveRef().get(),cloud=doc.exists?doc.data(
  await script('app');await script('auth');await script('firestore');
  firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();
  auth.onAuthStateChanged(async u=>{user=u;ready=false;
+  try{await setAdmin(u)}catch(e){console.warn(e)}
   if(!u)return label('구글로 로그인');
   label(`${u.displayName||'로그인됨'} · 로그아웃`);adoptId(u.uid);
   try{await sync()}catch(e){console.warn(e);label('동기화 실패 · 새로고침 해주세요',true)}});
