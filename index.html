@@ -1967,7 +1967,7 @@ function render(){
    if(combo.tier){C.globalAlpha=.25+.1*Math.sin(time*9);C.fillStyle=['','#3dff94','#5ad8ff','#ff4f81'][combo.tier];C.beginPath();C.arc(P.x,P.y-7,11+combo.tier*3,0,7);C.fill();C.globalAlpha=1}
    /* 무기 사거리 표시 */
    const w=WEAP[S.weapon],rr=w.f=='sword'?w.m1.range*.7*(S.weapon=='fist'?1:1.35):w.m1.speed*(w.m1.life||.35);if(alive().some(e=>e.aggro)){C.strokeStyle='#3dff9440';C.lineWidth=1;C.setLineDash([2,4]);C.beginPath();C.arc(P.x,P.y-7,rr,0,7);C.stroke();C.setLineDash([])}
-   drawAura('back');const back=swing&&Math.sin(swing.a)<0;if(back)drawSwing();const ath=P.ath>time&&P.ath-time<3;if(!ath&&!(P.inv>0&&(time*16|0)%2))sprite(playerSpr[P.dir][(P.anim|0)%2],P.x,P.y,P.dir=='side'?P.flip:1,1,false,P.swayT>time&&P.swayT-time<1?P.sway:0);if(!swing&&!ath)drawHeld();if(!back&&swing)drawSwing();drawAura('front');
+   drawAura('back');const back=swing&&Math.sin(swing.a)<0;if(back)drawSwing();const ath=P.ath>time&&P.ath-time<3;if(!ath&&!(P.inv>0&&(time*16|0)%2))sprite(playerSpr[P.dir][(P.anim|0)%2],P.x,P.y,P.dir=='side'?P.flip:1);if(!swing&&!ath)drawHeld();if(!back&&swing)drawSwing();drawAura('front');
    if(guard.t>0){C.strokeStyle=guard.c;C.lineWidth=2;C.beginPath();C.arc(P.x,P.y-7,15,0,7);C.stroke()}
    if(bowT>0){const p=Math.min(1,bowT/.65);C.fillStyle='#000';C.fillRect(P.x-9,P.y+3,18,3);C.fillStyle=p>=1?'#ffd35a':'#8ff0b0';C.fillRect(P.x-8,P.y+4,16*p,1)}
    if(w.f=='gun'&&src()=='w'){if(gun.reload>0){const p=1-gun.reload/gun.at;C.fillStyle='#000';C.fillRect(P.x-11,P.y+3,22,4);C.fillStyle='#ffd35a';C.fillRect(P.x-10+20*.4,P.y+4,6,2);C.fillStyle='#fff';C.fillRect(P.x-10+20*p,P.y+2,2,6)}else txt('▮'.repeat(Math.ceil((gun.ammo??w.mag)/2)),P.x,P.y+9,w.col)}
@@ -6172,15 +6172,7 @@ Object.assign(ABIL.philo.v,{radius:190,dur:6.5,mul:2.4,eternal:true});Object.ass
 
  cast=(mv,color,pow,opt={})=>{if(!mv.pe)return prev(mv,color,pow,opt);const s=opt.s||'w',d=pow*mv.mul,c=color,a=aim(),f=Math.cos(a)<-.01?-1:1;
   if(mv.pe=='ball'){const x=P.x,y=P.y;let n=0;const pos=p=>{const k=Math.sin(p*3.1416)*90,bx=x+(P.x-x)*p,by=y+(P.y-y)*p;return[bx+Math.cos(a)*k,by+Math.sin(a)*k-8]};
-   /* 내 캐릭터가 직접 던지고 받음: 몸을 숙이고 팔을 휘두름 */
-   if(Math.abs(Math.cos(a))>=Math.abs(Math.sin(a))){P.dir='side';P.flip=f}else P.dir=Math.sin(a)<0?'up':'down';
-   const side=P.dir=='side'?f:Math.cos(a)<0?-1:1,
-    arm=(hx,hy,al=1)=>{const X=P.x+side*2,Y=P.y-6,H=[P.x+hx*side,P.y+hy],sl=lookOpts(S.look,S.job?JOBCOL[JOB[S.job].disc]:'#2d6cdf',S.acc).shirt,sk=lv_(S.look,'skin')||'#f2c99a',E=[(X+H[0])/2,(Y+H[1])/2];
-     line('#14101c',4,[[X,Y],H],al);line(sl,2,[[X,Y],E],al);line(sk,2,[E,H],al);box('#14101c',H[0]-2,H[1]-2,5,5,al);box(sk,H[0]-1,H[1]-1,3,3,al)};
-   fx(.24,p=>{const k=1-(1-cl01(p*2.2))**3,A=-2.4+k*3;arm(2+Math.cos(A)*9,-6+Math.sin(A)*9);
-     if(p<.6){C.save();C.globalAlpha=1-p/.6;C.strokeStyle='#fff';C.lineWidth=2;C.beginPath();C.arc(P.x+side*3,P.y-8,14,side>0?-2.4:3.1416-A,side>0?A:5.54);C.stroke();C.restore()}});
-   P.swayT=time+.24;P.sway=side*.26;
-   later(.58,()=>{P.swayT=time+.16;P.sway=-side*.16;fx(.16,p=>{arm(9,-7+p*2);img(BALL,P.x+side*13,P.y-9+p*2,1,0,1-p*p)});flashFx(P.x+side*11,P.y-10,9,'#ffb347')});
+   hide(.22);fx(.22,p=>{shadow(P.x,P.y,7);athlete(P.x,P.y-10,mix(P_.wind,P_.pitch,cl01(p*3)),'track',{flip:f})});
    fx(.6,p=>{const[X,Y]=pos(p),hop=Math.abs(Math.sin(p*3.1416*4)),sq=1-Math.max(0,.18-hop)*2.2,by=Y-hop*9+4;
     disc('#000',X,Y+9,6+2*(1-hop),2.5,.35);for(let i=5;i>0;i--){const[u,v]=pos(Math.max(0,p-i*.03));disc(i%2?'#ffb347':'#ff6a1a',u,v,6-i*.8,6-i*.8,.45-i*.07)}
     glow(X,by,16,'#ff8a2a',.45);img(BALL,X,by,1.35/Math.sqrt(sq),p*22,1,1.35*sq);
